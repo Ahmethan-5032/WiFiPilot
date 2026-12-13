@@ -1,0 +1,794 @@
+WiFiPilot 3.1 Preview | Windows 10/11
+
+3.1: Yerel adaptör yetenek raporu ve kullanıcı kontrollü GitHub sürüm sayfası. Ayrıntılar: SURUM_MERKEZI.txt.
+=================================
+Windows curl.exe gereklidir. Intel Wi-Fi 7 BE202 öncelikli seçilir.
+Kaynak modunda Python 3.10+ (Tkinter dahil) gerekir. EXE oluşturulduktan
+sonra çalıştırmak için Python kurulumu gerekmez.
+
+
+3.0 RC1 - GÜVENİLİRLİK VE BAĞLANTI POLİTİKASI
+------------------------------------------------
+- Aynı SSID'nin açık ve korumalı yayınları görülürse yeni WiFiPilot
+  bağlantıları, kurtarma adayları ve ikinci adaptör testleri engellenir.
+  Mevcut bağlantı korunur; sadece mevcut ağ ölçümü yapılabilir.
+  Bilinen çakışma, RF okuma hatasıyla veya boş listeyle silinmez;
+  tekrar görülen tutarlı yayınla güncellenir. Hafıza oturumluk ve
+  onaylı ağlara odaklıdır; SSID/BSSID kimlik kanıtı değildir.
+- RF bilgisi elde edilemediğinde daha önce görülmeyen çakışmalar
+  tespit edilemez. Ana adaptörün onaylı açık ağ filtresi devam eder.
+  İkinci adaptörde RF sorgusu hata verirse alternatif test durdurulur.
+- Ana tarama başarısız olursa eski aday listesi kullanılmaz.
+- Nihai bağlantının BSSID'si, alternatif ağın ölçülen BSSID'sinden
+  farklıysa hız üstünlüğü doğrulanmış sayılmaz; mümkünse önceki ağa
+  dönülür. Windows dışarıdan bağlantıyı değiştirdiyse zorlanmaz.
+- Bekleyen yerel komutlar yeni otomatik karşılaştırma/kurtarma
+  işlemlerinden önce önceliklidir; devam eden işlemlerde mevcut
+  İptal düğmesini kullan. İşletim sistemine verilmiş bağlantı isteği
+  her durumda anında geri alınamayabilir.
+- Mobil kontrol yetkileri genişletilmedi; önceki opt-in kuralları geçerli.
+- Sistem-Kontrol.cmd ile yerel ön kontrolü çalıştır, sonra Baslat.cmd.
+  Eski uygulamadan sistem tepsisinden tamamen çık. Ayarlar ve geçmiş
+  aynı yerel klasörde kalır; bu sürüm yeni veri şeması gerektirmez.
+- Bu paket kaynak kodu ve Windows derleme betiklerini içerir, önceden
+  derlenmiş EXE içermez. Gerçek Windows ve canlı Wi-Fi testleri yapılmadı.
+  TEST_SONUCLARI.txt yerel Linux/Xvfb simülasyon sonuçlarını içerir.
+
+
+2.9 PREVIEW - MOBİL KONTROL MERKEZİ
+-----------------------------------
+- Tanılama ve araçlar > Mobil kontrol > Oturumu başlat. Varsayılan kapalı
+  ve salt okunur. 256 bit rastgele oturum anahtarı, 2 saat geçerlilik.
+  Anahtar RAM'de; tarayıcı belleğinde tutulur, URL'ye eklenmez, diske
+  yazılmaz. Oturumu sonlandır veya uygulamadan çık; anahtar iptal edilir.
+- Masaüstünde http://127.0.0.1:8765 ile tarayıcı testi yapılabilir.
+  Sunucu sadece loopback adresinde dinler. Doğrudan LAN erişimi yok.
+- iPhone için her iki cihazda Tailscale kurulu ve aynı tailnet erişimi
+  olmalı. Windows Terminal'de (gerekirse yönetici) şu komutu çalıştır:
+      tailscale serve http://127.0.0.1:8765
+  Komutun gösterdiği HTTPS adresini Safari'ye yaz, masaüstündeki oturum
+  anahtarını gir. Tailscale HTTPS/MagicDNS izinleri istenebilir.
+  Yalnız güvenilir tailnet cihazlarını yetkilendir; Funnel kullanma,
+  port yönlendirme yapma, sertifika uyarısını geçme. Serve komutunu
+  Ctrl+C ile sonlandır. WiFiPilot oturumunu ayrıca kapat.
+  Tailscale belgeleri: https://tailscale.com/docs/reference/tailscale-cli/serve
+- Panel mevcut bağlantı adını, son sinyali, fiziksel bağlantı hızını,
+  son hız/HTTPS ölçümünü, veri bütçesini, son trafik kontrolünü, profil
+  ve otomatik geçiş durumunu gösterir. Ağ görüntüsünün yaşı yazılır;
+  300 saniye üzerindeki bağlantı görüntüsü gizlenir. Sağlık raporunun
+  yalnız varlığı gösterilir; IP/MAC veya rapor içeriği gönderilmez.
+  Mobil panel doğrudan yeni trafik örneklemez veya hız testi yapmaz.
+- İsteğe bağlı kontrol izni: profil seçme, 30 dk duraklatma, mevcut testi
+  iptal etme. Profil seçimi manuel moda döner ve profil otomasyonunu
+  kapatır; otomatik ağ seçimi açıksa sonraki kararlar değişebilir.
+  İstekler yalnız izinli komut listesi, tek bekleyen istek ve süre sınırı
+  ile masaüstü olay döngüsünde ele alınır. Ağ onaylama, otomatik geçişi
+  açma, hız testi başlatma, onarım, dosya/komut çalıştırma, QR eşleştirme
+  ve mobil uygulama yok. Ağ değişirse uzaktan erişim kesilebilir.
+- Pencere kapalı/tepsideyken mobil oturum sürer; uygulamadan tamamen
+  çıkınca veya oturum süresi dolunca sonlanır. Yenileme eski anahtarı
+  iptal eder. Port meşgulse veya eski sunucu kapanıyorsa tekrar dene.
+- 555 otomatik test (34 yeni), Linux/Xvfb; gerçek loopback HTTP ve Tk
+  panel testleri dahil. Windows, Safari, Tailscale HTTPS proxy ve EXE
+  derleme canlı doğrulaması yapılmadı. Önce masaüstünde dene.
+
+2.8 PREVIEW - GÜVENLİK VE GİZLİLİK MERKEZİ
+-------------------------------------------
+- Tanılama ve araçlar > Güvenlik ve gizlilik. Pasif değerlendirme son
+  RF taramasından ve bağlantı durumundan yararlanır, ek trafik oluşturmaz.
+- Açık ağ şifreleme uyarısı, SSID onayı, tanıdık olmayan BSSID, aynı isimde
+  açık/korumalı yayın ve eksik RF görünümü ayrı ayrı gösterilir. Şifreli
+  ağlarda şifreleme türü/gücü tespit edilmez. Kimlik doğrulanmış sayılmaz.
+- HTTPS kontrolü yalnız onaylı açık mevcut bağlantıda kullanıcı isteğiyle
+  çalışır. Sabit gstatic generate_204 HTTPS hedefi kullanılır; gerekli
+  durumlarda HTTP portal testi yapılır. Sertifika veya TLS hatasında HTTP
+  denemesine geçilmez. curl sertifika doğrulaması devre dışı bırakılmaz,
+  yönlendirmeler izlenmez, giriş bilgileri gönderilmez. Sistem DNS çözümleme
+  hatası ayrılır ancak DNS bütünlüğü test edilmez. Sonuçlar tek hedefe ve
+  kontrol anına aittir. Kaynak IPv4 bağlama ve SSID/BSSID/IP kontrolü yapılır;
+  Windows yönlendirmesi ve kısa süreli değişiklikler kesin saptanamayabilir.
+- BSSID işaretleri işletmeye doğrulattığın erişim noktaları için isteğe bağlı
+  yerel nottur. En fazla 256 kayıt, %LOCALAPPDATA%\WiFiPilot\familiar.json.
+  İşaretler otomatik bağlantı izni vermez; mevcut SSID onay politikası
+  değişmedi. Tanıdık işaretleri saldırgan tarafından taklit edilebilir.
+- Son 30 kontrol özeti yalnız RAM'de tutulur; son 5 sonuç panelde görünür.
+  TXT raporu SSID/BSSID/IP içermez. Kayıtları temizle sadece bu panelin
+  tanıdık işaretlerini ve oturum geçmişini temizler; diğer dosyalar korunur.
+  Diğer geçmişler kendi panellerinden yönetilir. Pasif uyarılar otomatik
+  geçişi engellemez. Sahte AP kesin tespiti veya güvenlik skoru yoktur.
+- curl hata kodları: https://curl.se/libcurl/c/libcurl-errors.html
+- 521 otomatik test (32 yeni), Linux/sanal ekran ortamında başarılı.
+  Windows canlı ağ, TLS/DNS erişimi ve EXE derlemesi doğrulanmadı.
+
+2.7 PREVIEW - VERİ TÜKETİMİ İSTATİSTİKLERİ
+-------------------------------------------
+- Tanılama ve araçlar > Veri tüketimi > Kaydı başlat. Varsayılan kapalı;
+  yalnızca bu oturum için açılır. Panel kapandığında veya uygulama tepsiye
+  gizlendiğinde kayıt sürer. Kaydı durdur veya uygulamadan çık.
+- Bağlı fiziksel Wi-Fi adaptörlerinin Windows alınan/gönderilen bayt
+  sayaçları yaklaşık 30 saniyede bir okunur. İlk örnek yalnızca referanstır.
+  Kayıt, şifreli ve açık bağlı ağları kapsar; ağa bağlanmaz, trafik üretmez.
+  Kısa süreli bağlantı değişimi iki örnek arasında fark edilmeyebilir.
+- Sayaç sıfırlaması, bağlantı kimliği değişikliği, saat sapması, 90 saniye
+  üzeri boşluk veya okuma hatasında ilgili aralık atlanır. Saat dilimi
+  değişikliği ve uyku ölçümlerde boşluk oluşturabilir. Aralık son saatin
+  tarih/saat dilimine yazılır. Bu bir tahmini adaptör trafik muhasebesidir,
+  ISP kotası veya yalnız internet trafiği değildir: yerel trafik ve
+  WiFiPilot hız testleri dahildir. Ethernet/mobil adaptörler dahil değildir.
+- Bugün, bu hafta (Pazartesi başlangıç), bu ay ve bu yıl; adaptör/SSID
+  kırılımı, oturum toplamı, son 7 gün grafiği, en yoğun saat ve CSV.
+  Grafik boş günleri çizmez; tablo ilk 1000 satırı gösterir, CSV tümünü.
+- Aylık tahmin en az 3 kayıtlı günde, ayın geçen takvim günlerine göre
+  hesaplanır. Yalnızca kaydedilmiş trafiğin eğilimidir, eksik günleri
+  telafi etmez. GB = 1 milyar bayt. Aylık eşik panel içi uyarıdır,
+  panel yeniden açılınca sıfırlanır; Windows bildirimi/kota engeli değildir.
+- Yerel SQLite dosyası: %LOCALAPPDATA%\WiFiPilot\usage.sqlite3.
+  SSID, adaptör kimliği, saat ve bayt toplamları saklanır; paket içeriği,
+  IP/hedef adresi veya web geçmişi kaydedilmez. 400 gün / 200.000 saatlik
+  satır sınırı günlük temizlikte uygulanır. Geçmişi temizlemek için kaydı
+  durdur ve panelden onay ver. CSV dosyalarını ayrıca silmek gerekir.
+- 489 otomatik test (30 yeni), Linux/sanal ekran ortamında başarılı.
+- Gerçek Windows donanımındaki sayaçlar ve EXE henüz doğrulanmadı.
+
+2.6 PREVIEW - ÇOKLU ADAPTÖR ALTERNATİF AĞ TESTİ
+------------------------------------------------
+- Tanılama ve araçlar > Adaptörler > Adaptörleri yenile. Bağlı olmayan
+  ikinci fiziksel Wi-Fi adaptörünü seç. Otomatik ağ geçişini kapat.
+  "Alternatif ağ bul ve ölç" seçeneğini onayla.
+- Tek seferlik, kullanıcı onaylı test: ikinci adaptör taze taramadan
+  ana SSID dışında, önceden onaylı, şifresiz ve en az %45 sinyalli
+  en güçlü uygun adayı seçer. Ana adaptör önce ölçülür, sonra ikinci
+  adaptöre bağlantı isteği gönderilir ve aday ölçülür.
+- İki tam ölçüm için günlük bütçeden toplam 48 MB ayrılabilir.
+  Gerçek tüketim değişebilir. İptalde ayrılan bütçe geri yüklenmez.
+- Ana ve ikinci adaptörde trafik, SSID/BSSID, kaynak IPv4 ve iptal
+  kontrolleri uygulanır. Çakışan IP adresleri reddedilir. Ortak hız
+  testi sunucusu yoksa karşılaştırma yapılmaz. Mevcut profilin puanlama
+  ağırlıkları ve asgari farkı öneri için kullanılır. Testler sıralı
+  yapılır; değişen ağ yükü karşılaştırmayı etkileyebilir.
+- Başarısız ikinci adaptör/SSID kombinasyonları oturum içi 30–900 sn
+  bekleme süresine tabi tutulur. Sonuçlar Adaptörler tablosunda gösterilir;
+  tek adaptör öğrenme kayıtlarına karıştırılmaz.
+- Ana adaptöre bağlanma/koparma komutu verilmez. İkinci adaptör testten
+  sonra bağlı kalabilir; bağlantısını Windows'tan yönet. Asenkron
+  bağlantı isteği iptal veya hatadan sonra da tamamlanabilir.
+  Windows varsayılan rotayı değiştirebilir. Kesintisizlik ve trafiğin
+  yalnızca ana adaptörde kalması garanti edilmez. Kaynak IP bağlama
+  Windows yönlendirme kararlarının yerini tutmaz.
+- Otomatik failover, bağlantı birleştirme, rota/metrik değiştirme,
+  sürekli ikinci adaptör taraması ve kalıcı adaptör performans hafızası
+  bu sürümde yoktur. Tek adaptörlü kullanımın önceki işlevleri korunur.
+- Native Wi-Fi durum kontrolü: WLAN_INTERFACE_STATE (disconnected = 4).
+  Canlı Windows sürücüsü, iki adaptörle gerçek test ve EXE doğrulanmadı.
+- 459 otomatik test (29 yeni), Linux/sanal ekran ortamında başarılı.
+
+2.5 PREVIEW - ERİŞİM NOKTASI ZEKÂSI
+-----------------------------------
+- RF analizörü, mevcut onaylı açık SSID'nin farklı BSSID'lerini ayrı
+  değerlendirir. RF puanında en az 8 puan ve RSSI'da en az 5 dB
+  iyileşme varsa bir RF önerisi gösterilir; bu internet hızı tahmini değildir.
+- Deneysel manuel geçiş: Otomatik geçişi kapat, Tanılama ve araçlar >
+  RF analizörü bölümünü aç, mevcut ağın alternatif BSSID'sini seç ve
+  "Seçili BSSID’ye geç (deneysel)" düğmesini onayla.
+- İşlem taze tarama, açık ağ ve izin kontrolü, en az %45 sinyal,
+  aktif trafik kontrolü ve bağlantı kimliği doğrulaması gerektirir.
+  BSSID isteği WlanConnect / DOT11_BSSID_LIST ile iletilir. Sürücü
+  isteği uygulamayabilir; doğrulanmayan BSSID başarı sayılmaz.
+- Yeni AP'de HTTPS erişimi doğrulanır; hız testi yapılmaz. Başarısız
+  geçişte, bağlantı dışarıdan değişmediyse eski BSSID'ye geri dönülmeye
+  çalışılır. Başarısız AP'ler için oturum içi bağımsız bekleme süresi
+  30–900 saniyedir. İptal, dış müdahale veya beklenmeyen AP seçimi
+  otomatik olarak başarısızlık sayılmaz. Asenkron Windows bağlantı
+  isteği iptalden sonra da tamamlanabilir; kesintisizlik garanti edilmez.
+- Otomatik BSSID roaming veya kalıcı BSSID kilidi yoktur. SSID bazlı
+  önceki otomatik geçiş motoru değişmemiştir. SSID/BSSID, gerçek ağ
+  sahibini kanıtlamaz; yalnızca kullanma izni bulunan ağları kullan.
+- 430 otomatik test (25 yeni), Linux/sanal ekran ortamında başarılı.
+  Gerçek Windows sürücüsü, canlı ağ geçişleri ve EXE doğrulanmadı.
+
+2.4 PREVIEW - AKILLI AĞ GEÇİŞİ
+-------------------------------
+- Otomatik ağ seçimi, sağlıklı bağlantıda profil eşiğine 2 puan ekler.
+  Son doğrulanmış geçişten sonraki 15 dakika içinde ek fark 4 puandır.
+  İki ardışık sağlık uyarısından sonra eşik 3 puan düşer (en az 4).
+- Doğrulanmış ağ değişiminden sonra 5 dakika otomatik tam karşılaştırma
+  ertelenir; sağlık ölçümleri sürer. İki ardışık sağlık uyarısı veya
+  bağlantı kaybında bu bekleme engel değildir. Manuel testler muaf tutulur.
+- Başarısız alternatif SSID'ler için tekrar denemeye uygunluk süreleri
+  30, 60, 120, 240, 480 ve en fazla 900 saniyedir. Normal tarama ve
+  kurtarma planı nedeniyle gerçek deneme daha sonra gerçekleşebilir.
+  Başarılı internet doğrulaması hata sayacını sıfırlar. Aynı oturumda
+  en fazla 512 kayıt tutulur; yeniden başlatınca temizlenir.
+  Başarısız ağ otomatik karşılaştırma/kurtarmada geçici olarak atlanır;
+  manuel karşılaştırma yapabilirsin. Mevcut ağ ölçümü engellenmez.
+- İptal veya gözlenen harici bağlantı değişimi yeni hata olarak sayılmaz.
+  Son seçim ve geri dönüş sırasında beklenen bağlantı kimliği kontrol
+  edilir; farklı bir bağlantı gözlenirse üzerine yazılmaz. Kurtarma
+  sırasında değişen bağlantıdan alınan ölçüm reddedilir.
+- Onay, trafik koruması ve hız testi bütçesi değişmedi. Bu özellikler
+  otomatik geçiş etkinleştirildiğinde çalışır; manuel karşılaştırma da
+  başarısız/başarılı adayları oturum içi hafızaya bildirir.
+- Tek adaptörle test sırasında geçici bağlantı kesintisi hâlâ mümkündür.
+  Aynı SSID/BSSID'ye yapılan harici müdahale kesin ayırt edilemez.
+  Windows canlı ağ geçişi ve EXE henüz test edilmemiştir.
+405 otomatik test (382 önceki + 23 yeni) Linux/Xvfb ortamında geçti.
+
+ÖNCEKİ SÜRÜM NOTLARI
+--------------------
+2.3 PREVIEW - OTONOM PROFİL MOTORU
+----------------------------------
+Tanılama ve araçlar > Bu oturumda otomatik profil kutusunu işaretle ve
+onayla. Varsayılan kapalıdır; yeniden başlatınca kapalı kalır. Etkinse
+arka planda ve tepside de yerel süreç isimleri taranır. Paneldeki manuel
+öneri işlevi ayrı çalışır. Kural dosyasını aynı Uygulama zekâsı panelinden
+düzenleyebilirsin. İşlem adları veya işlem geçmişi kaydedilmez.
+15 saniye aralıkla üç tutarlı örnek ve en az 30 saniye gerekir. Profil
+geçişleri arasında en az 120 saniye beklenir. Çakışma, hatalı tarama,
+bozuk kural dosyası ve uzun ölçüm araları bekleyen öneriyi iptal eder.
+Aktif Wi-Fi trafiği iki profilin boşta trafik eşiklerine göre kontrol
+edilir. Ölçülemeyen bağlı Wi-Fi trafiği geçişe izin vermez. Başka bir
+adaptör veya Ethernet üzerindeki trafik bu kontrole dahil değildir.
+Test sırasında ve duraklatma süresince otomatik profil uygulanmaz.
+Onaylı öneri değişikliği doğrudan Wi-Fi bağlantısını değiştirmez ve
+otomatik ağ geçişini açmaz; mevcut otomatik geçiş açıksa sonraki normal
+karşılaştırmaların puanlarını, aralıklarını ve günlük test bütçesini
+etkileyebilir. Önceden kullanılan test bütçesi sıfırlanmaz.
+Eşleşme kalmadığında aynı koşullarla son manuel profile dönülür. Manuel
+profil seçersen otomasyon kapanır. Kutunun işaretini kaldırmak da son
+manuel profile döndürür. Otomatik seçilen profil kalıcı olarak yazılmaz.
+Programların çalışıyor olması gerçek kullanımın kanıtı değildir. Örneğin
+Steam tek başına Performans profilini tetiklemez. Windows üzerinde canlı
+süreç taraması, adaptör ve EXE derlemesi henüz doğrulanmadı.
+382 otomatik test (356 önceki + 26 yeni) sanal ekran ortamında geçti.
+
+ÖNCEKİ SÜRÜMLERİN NOTLARI
+------------------------
+2.2 PREVIEW - UYGULAMA ZEKÂSI
+------------------------------
+Tanılama ve araçlar > Uygulama zekâsı panelini aç. Algılama varsayılan
+olarak kapalıdır; kutuyu işaretlediğinde pencere açıkken 15 saniyede bir
+Windows oturumundaki işlem adları yerel olarak taranır. Yalnızca kural
+listesiyle eşleşen EXE adları gösterilir. Geçmiş, PID, komut satırı,
+pencere başlığı, dosya içeriği veya trafik hedefleri kaydedilmez.
+Pencereyi kapatınca, tepsiye gizleyince veya çıkışta tarama sona erer.
+18 hazır kural bulunur. Kuralları EXE;profil;öncelik biçiminde düzenle ve
+kaydet. Öncelik 0–100 arasındadır; en yüksek öncelikli eşleşme önerilir.
+Eşit en yüksek öncelikte farklı profiller varsa öneri oluşturulmaz.
+En fazla 128 kural saklanır. Sadece kullanıcının kural metni yerel olarak
+application-rules.txt dosyasında saklanır. Varsayılanları getir düğmesi
+editörü değiştirir; kalıcı olması için Kuralları kaydet'e bas.
+Öneriyi uygula düğmesi güncel eşleşmeyi tekrar doğrular ve ölçüm sırasında
+profil değiştirmez. Otomatik profil seçimi veya uygulama başına internet
+trafik ölçümü yoktur. Steam/Epic açılması aktif indirme kanıtı değildir.
+Mevcut otomatik ağ geçişi ve güvenlik onayları değişmedi. Profil seçimi,
+otomatik geçiş zaten açıksa sonraki normal karşılaştırmaları etkileyebilir.
+356 otomatik test sanal ekran ortamında geçti (338 önceki + 18 yeni).
+Native Windows API çağrısı taklit edildi; canlı Windows donanımı ve EXE
+henüz doğrulanmadı. Kaynak kodu ve yerel derleme betikleri dahildir.
+
+2.1 PREVIEW - MODERN KONTROL PANELİ
+---------------------------------
+- Ana pencere üç sekmeye ayrıldı: Ağlar, Tanılama ve araçlar, Olay günlüğü.
+- Çalışma modu, otomatik geçiş, duraklatma ve test iptali her sekmede erişilebilir.
+- Koyu renk paleti, düğme durumları, ölçüm kartları ve renkli durum etiketi yenilendi.
+- Seçili ağ için onay, sinyal, ölçüm güncelliği ve bağlantı özeti gösterilir.
+- Olay günlüğü geniş, kaydırılabilir ayrı bir sekmedir.
+- Önceki onaylar, ayarlar, ölçüm geçmişi ve bağlantı motoru değiştirilmedi.
+- 338 otomatik test (331 önceki + 7 yeni), sanal ekranla gerçek Tkinter
+  pencere oluşturma, 980x720 yerleşim ve taklit edilen olay/komut akışı dahil.
+- Windows donanımı, DPI ölçekleme, canlı ağ işlemleri ve EXE derlemesi
+  henüz doğrulanmadı. Bu paket önceden derlenmiş EXE içermez.
+
+2.0 PROFESSIONAL RC1 - GÜVENİLİRLİK VE SÜRÜM DOĞRULAMA
+- Otomatik karşılaştırmada her alternatif ağdan önce trafik tekrar
+  ölçülür; yeni trafik algılanırsa alternatif denemeleri durdurulur.
+  Tek adaptörde önceki ağa dönüş yine kısa kesinti yaratabilir.
+- Karşılaştırma sırasında dışarıdan yapılan SSID/BSSID değişimi
+  görülürse tur durdurulur; dışarıdan seçilen ağ geri alınmaz.
+  Windows bağlantı değişimleri ile işlem arasında küçük yarış
+  aralıkları hâlâ mümkündür. Bu, kesintisizlik garantisi değildir.
+- Mevcut ağın ölçümü yoksa otomatik seçim yeni ağ seçmez.
+  Ölçüm sonunda IP ve BSSID yeniden doğrulanır.
+- Geçersiz/sonsuz performans değerleri puan üretmez; sağlık testi
+  boş HTTP 204 yanıtı bekler ve gövde boyut sınırı ister.
+- Bozuk, aşırı büyük, yanlış biçimli veya gelecekte tarihli bütçe
+  kaydı varsa yeni hız testi o gün engellenir. Çalışma sırasında
+  tarih geri giderse bütçe sıfırlanmaz. Bu bir kesin veri kotası
+  değildir; curl sürümü ve ölçüm dışı trafik sonucu etkileyebilir.
+- Onay dosyası geçersiz ise hiçbir ağ onaylı kabul edilmez; tekrar
+  onay gerekir. SSID onayı kimlik doğrulaması değildir, yalnızca
+  kullanma iznin olan resmi misafir ağlarını onayla.
+- Sistem-Kontrol.cmd: çevrimdışı, salt okunur Windows ön kontrolü.
+  %LOCALAPPDATA%\WiFiPilot\system-check.txt raporuna paket/DLL,
+  Tkinter, curl ve adaptör envanteri sonuçlarını yazar. SSID, IP,
+  MAC, kişisel dosya veya parola eklenmez. Canlı Wi-Fi taraması,
+  konum izni ve bağlantı test edilmez. EXE için aynı kontrol
+  WiFiPilot.exe --check-system komutuyla yapılabilir.
+- 331 otomatik test (314 önceki + 17 yeni), 8 saatlik sanal zaman
+  tarama simülasyonu ve 100 bütçe açılış simülasyonu başarıyla
+  çalıştırıldı. Bunlar canlı Windows dayanıklılık testleri değildir.
+- RC1: Windows üzerinde gerçek donanım testi ve EXE derleme henüz
+  yapılmadı. Kur.cmd Windows'ta yerel derleme yapar; ZIP EXE içermez.
+
+1.9 PREVIEW - KAYNAK VE GÜÇ OPTİMİZASYONU
+- Tercihler: adaptif tarama ve pil tasarrufu seçenekleri varsayılan
+  olarak açık, ayrı ayrı kapatılabilir. Eski tercihler korunur.
+- Aynı SSID/BSSID, en az %65 sinyal ve değişmeyen açık ağ listesi
+  üç ardışık taramada görülürse tarama aralığı AC'de iki, pilde üç
+  katına çıkar (en fazla 240 sn). Bu, internet sağlığı garantisi değildir.
+  Güç durumu 30 saniyede bir okunur; bilinmiyorsa pil çarpanı uygulanmaz.
+- Otomatik geçiş açıkken yaklaşık 3 saniyede bir bağlantı durumuna
+  bakılır; sinyal düşüşü, AP değişimi veya kopma yeni taramayı öne alır.
+  İki kötü sağlık ölçümünde adaptif bekleme de kaldırılır. Otomatik
+  geçiş kapalıyken arka plan bağlantı kontrolü taramalarda yapılır.
+  Windows API ve test süreleri bu aralıkların uzamasına neden olabilir.
+- Dengeli: 60 / 120 / 180 sn (normal / kararlı AC / kararlı pil).
+  Performans: 30 / 60 / 90 sn. Kararlılık: 90 / 180 / 240 sn.
+  Şimdi tara her zaman manuel tarama başlatır. Sağlık ve tam hız testi
+  politika aralıkları, geçiş onayları ve veri bütçeleri değiştirilmedi.
+- Ana panelde CPU (tüm mantıksal işlemcilere normalize), RAM (çalışma
+  kümesi), Python iş parçacığı sayısı, güç durumu ve tarama sayısı
+  gösterilir. CPU ve RAM yalnızca WiFiPilot işlemine aittir; curl ve
+  PowerShell alt işlemleri dahil değildir. Ölçüm yapılamazsa — görünür.
+- Tepside/minimize durumda ana tablo çizimi durur; arayüz olay kontrolü
+  200 ms yerine 800 ms aralıkla yapılır. Grafikte periyodik çizim 2 sn.
+- Öğrenme ve tahmin paneli hesapları 60/300 sn önbellek kullanır;
+  yeni öğrenme kaydı veya ağ onayı değişiminde yeniden hesaplanır.
+  Son ağ seçimindeki güncel ölçüm ve puanlama kuralı aynıdır.
+- Geçici sonuç/deneme önbellekleri her taramada 512 kayıtla sınırlanır;
+  ölçümler 24 saat, öğrenme denemeleri 30 gün tutulur. Kalıcı CSV ve
+  öğrenme geçmişi silinmez. Bu sınırlar yeni taramada uygulanır.
+- Gerçek Windows CPU/RAM, pil ömrü, canlı bağlantı ve EXE derlemesi
+  bu ortamda ölçülmedi. Tasarruf miktarı donanıma ve kullanıma bağlıdır.
+
+1.8 PREVIEW - AKILLI BAĞLANTI PROFİLLERİ
+- Çalışma modu menüsünde Dengeli, Performans, Kararlılık, Yazılım,
+  Oyun, Video, Düşük veri ve Özel seçenekleri bulunur.
+- Tercihler > Özel profili kaydet ve seç: beş ağırlığı yüzde olarak
+  gir; toplamı 100 olmalı. Ağırlıklar ve seçili mod yerel ayarlarda
+  saklanır. Eski tercih dosyaları okunabilir.
+- Profil          Tarama  Tam test  Bütçe  Geçiş farkı  Aday
+  Dengeli          60 sn    15 dk  240 MB      8         3
+  Performans       30 sn    10 dk  480 MB      6         4
+  Kararlılık       90 sn    30 dk  120 MB     12         3
+  Yazılım          60 sn    20 dk  168 MB     12         3
+  Oyun             90 sn    30 dk  120 MB     15         2
+  Video            60 sn    20 dk  192 MB     12         3
+  Düşük veri      120 sn    60 dk   48 MB     15         2
+  Özel             60 sn    15 dk  120 MB     12         3
+- Bütçe tüm profiller arasında ortaktır; mod değiştirmek bütçeyi
+  sıfırlamaz. Bu, kesin internet kotası değil hız testi rezervidir.
+- Özel profilde sadece puan ağırlıkları değiştirilebilir; zamanlama,
+  trafik ve güvenlik sınırları sabittir. Onay ve doğrulama zorunludur.
+- Profil seçimi manuel; uygulamaya özel yönlendirme veya uygulama
+  tespiti yapılmaz. Oyun sırasında kesinti riskini azaltmak için
+  otomatik geçişi duraklat. ICMP ve yük testi manuel tanılamadır;
+  profiller HTTPS ölçümlerini kullanır. CSV ve öğrenme puanı eski
+  dengeli puanlama ile uyumluluk için korunur.
+- Gerçek Windows bağlantısı ve EXE derlemesi henüz doğrulanmadı.
+
+1.7 PREVIEW - AĞ SAĞLIK VE ONARIM MERKEZİ
+- Ana ekrandaki Sağlık merkezi > Yerel kontrol: seçilen WLAN adaptörünün
+  IPv4, DHCP, DNS, varsayılan ağ geçidi ve Windows adaptör durumunu okur.
+  Ağ trafiği üretmez ve onaylanmamış bağlantılarda da yerel kontrol yapılabilir.
+- Aktif tanılama yalnızca onaylı açık ağlarda ve kullanıcı onayıyla yapılır.
+  Benzersiz kaynak IPv4 kontrolü, tek geçerli ağ geçidine ICMP ve HTTPS 204
+  (gerekirse HTTP portal kontrolü) kullanılır. ICMP engellenebilir; DNS
+  süresi sistem önbelleğinden etkilenir. Fiziksel yol garantisi yoktur.
+- Bağlantı veya yapılandırma değişirse rapor reddedilir. Aktif test iptali
+  sonraki kontrol noktasında işlenir; çağrıların kendi zaman aşımı vardır.
+- DNS temizle: açık onaydan sonra ipconfig.exe /flushdns çalıştırılır.
+  Windows genel DNS önbelleğini etkiler; otomatik yetki yükseltme yoktur.
+  DHCP yenileme, adaptör sıfırlama, DNS sunucusu değiştirme veya Winsock
+  sıfırlama yapılmaz. IPv6 ve gerçek DHCP sunucusu arızası teşhis edilmez.
+- Raporu kaydet: kullanıcı seçtiği konuma UTF-8 metin olarak kaydeder.
+  Rapor yerel IP ve DNS adreslerini içerebilir; paylaşmadan önce kontrol et.
+  Rapor otomatik olarak kaydedilmez veya gönderilmez.
+- Sağlık merkezi ağ değiştirmez; normal otomatik geçiş bağımsız çalışır.
+  Tamamen sabit bağlantı istiyorsan otomatik geçişi kapat.
+- Gerçek Windows API ve EXE derlemesi bu ortamda doğrulanmadı.
+
+1.6 PREVIEW - ÇOKLU WI-FI ADAPTÖRÜ
+- Ana panelde Adaptörler düğmesi WLAN API tarafından görülen adaptörleri,
+  ana/ek rolünü, bağlı SSID, BSSID ve sinyali listeler. Ana adaptör seçimi
+  önceki gibi BE202 önceliklidir. Ek adaptörleri Windows üzerinden bağla.
+- Otomatik geçiş kapalıyken Bağlı adaptörleri ölç düğmesi ile önceden
+  bağlanılmış onaylı açık ağları sırayla ölçebilirsin. Bağlantı kurulmaz,
+  koparılmaz, yönlendirme/arayüz metrikleri değiştirilmez. Otomatik çoklu
+  adaptör geçişi, bant birleştirme veya yük dengeleme yoktur.
+- Her adaptörün benzersiz IPv4 adresi diğer arayüzler de dahil kontrol
+  edilir; curl seçilen kaynak IP adresine bağlanır. Ana bağlantı veya
+  ölçülen AP değişirse ilgili sonuç reddedilir. Windows yönlendirme,
+  DNS ve ortak radyo/hat koşulları ölçümleri etkileyebilir. Kesintisiz
+  çalışma veya tüm paketlerin aynı fiziksel adaptörden çıkması garanti
+  edilmez. Kaynak IP kontrolü fiziksel yol doğrulaması değildir.
+- Ana ve ölçülen adaptörde trafik kontrolü yapılır. Her test için aynı
+  günlük bütçeden 24 MB ayrılır. Sonuçlar yalnızca Adaptörler panelinde
+  tutulur, ana öğrenme kayıtlarına ve otomatik seçim puanına karışmaz.
+- Tek adaptörle de çalışır. Alternatif ağı ana bağlantıyı değiştirmeden
+  ölçebilmek için iki fiziksel adaptör ve iki mevcut bağlantı gerekir.
+
+1.5 PREVIEW - SAATLİK PERFORMANS TAHMİNİ
+- Öğrenme > Saatlik tahmin ile önümüzdeki 24 saat için yeterli verisi
+  bulunan saatleri, BSSID bazında tahmini Mbps, puan, HTTPS başarı,
+  güven göstergesi, farklı gün ve test sayılarını inceleyebilirsin.
+- Geçmiş 30 gün ve AP başına son 40 kayıt kullanılır. Windows yerel
+  saatine göre hedef saatin +/-2 saat çevresindeki kayıtlar değerlendirilir.
+  Hafta içi ve hafta sonu ayrı gruplardır; aynı haftanın günü daha yüksek
+  ağırlık alır. 7 günlük yarı ömür ve günlük ağırlık sınırı uygulanır.
+- En az 3 farklı gün ve 0.15 güven eşiği gerekir. Bu güven bir istatistiksel
+  olasılık veya garantili hata aralığı değildir. Başarısız testler puanı
+  düşürür; Mbps yalnızca geçerli hız kayıtlarından hesaplanır.
+- Saatlik bağlam, RF aday sıralamasında en fazla 20 yüzde puanlık ağırlık
+  alabilir; toplam geçmiş etkisi en fazla %40 olarak kalır. Nihai ağ
+  seçimi güncel karşılaştırma, trafik koruması ve doğrulamaya dayanır.
+- Eski learning.json biçimi değişmedi. Ek internet trafiği oluşturmaz.
+  Saat dilimi değiştirilirse eski zaman damgaları yeni yerel saate göre
+  yorumlanır. Tahmin geçmiş gözlemleri yansıtır, anlık yoğunluk ölçmez.
+  Yeterli veri yoksa genel tarihsel sıralamaya geri dönülür.
+
+1.4 PREVIEW - YÜK ALTINDA PING VE YÜKLEME TESTİ
+- Araç çubuğundaki Yük altında ping düğmesi ile manuel test başlatılır.
+  Onaylı ve bağlı açık ağ gerekir. Ağ değiştirilmez. Aktif trafik tespit
+  edilirse veya sayaçlar okunamazsa yük aşaması atlanır.
+- 1.1.1.1 hedefinde 8 boşta ICMP ölçümü; ardından indirme ve yükleme
+  sırasında ayrı ICMP örnekleri alınır. Her aşamada en fazla 4 adet 5 MB
+  HTTPS aktarımı (en fazla 24 ping örneği) denenir. Cloudflare'ın açık
+  hız testi uç noktaları kullanılır. Yükleme için rastgele sentetik
+  veri üretilir; kişisel dosya gönderilmez. Yön başına 24 MB, toplam
+  48 MB günlük bütçe rezervi. Planlanan veri gövdesi en fazla 40 MB;
+  protokol ek yükü ve eski curl davranışı nedeniyle kesin kota değildir.
+- İstek başına 10 saniye curl zaman aşımı; dış işlem için 12 saniye.
+  İptal, devam eden isteğin bitmesini bekleyebilir. Yeni istek başlatılmaz.
+- Yalnızca geçerli aktarım çağrısı penceresinin tamamına sığan pingler
+  hesaba katılır. Aktarım hızı toplam başarılı gövde boyutu / toplam
+  istek süresidir (bağlantı kurma ve sunucu yanıtı dahil).
+- Medyan, P95, yanıt oranı ve medyan gecikme farkı gösterilir. En az 5
+  başarılı boşta ve 3 başarılı yük altında örnek, sıfır ICMP yanıt kaybı
+  ve belirsiz API hatası olmaması durumunda özel tahmini derece:
+  <=15 ms düşük, <=40 ms orta, <=100 ms yüksek, >100 ms çok yüksek.
+  Bunlar resmî bufferbloat notları değildir. Kısa istekler gerçek hat
+  doygunluğunu garanti etmez. Hızlı ağlarda örnek yetersiz olabilir;
+  bu durumda derece gösterilmez. Yavaş ağda tamamlanmayan istekler
+  hız olarak raporlanmaz. ICMP yanıt kaybı genel paket kaybı değildir.
+- Ağ kimliği ve IPv4 kontrollerinde değişim veya iptal fark edilirse
+  sonuçlar atılır. Sonuç tanılama penceresi ve işlem günlüğünde görünür.
+  Otomatik ağ seçim algoritmasına veya öğrenme hafızasına katılmaz.
+- Uç nokta belgesi: https://github.com/cloudflare/speedtest/blob/main/README.md
+- Gerçek Windows donanımı, canlı Cloudflare uç noktaları ve EXE derlemesi
+  bu ortamda doğrulanmadı.
+
+1.3 PREVIEW - ICMP PING VE YANIT KAYBI
+- Ana panelde ICMP Ping düğmesi: yalnızca mevcut onaylı açık ağda,
+  kullanıcı onayıyla 1.1.1.1 ve 8.8.8.8 adreslerine 10'ar IPv4 echo
+  isteği gönderilir. Windows IcmpSendEcho2Ex, seçili WLAN IPv4 kaynak
+  adresini kullanır. Her istek 1 saniye zaman aşımı ve 200 ms ara ile
+  sırayla çalışır. Ağ değiştirilmez veya hız testi indirmesi yapılmaz.
+- Her hedef için minimum, ortalama, medyan, P95 (en yakın sıra), maksimum
+  RTT, ardışık başarılı yanıtların mutlak RTT farkı ortalaması (jitter),
+  yanıt sayısı ve yanıt kaybı gösterilir. Kayıp üzerinden jitter örneği
+  birleştirilmez. Yerel/belirsiz API hatalarında kayıp yüzdesi gösterilmez.
+- Test sırasında SSID/BSSID değişirse, iptal edilirse veya son IPv4
+  adresi değişmişse sonuç atılır. Sonuç ana işlem günlüğünde ve tanılama
+  penceresinde görünür; CSV hız ölçümlerine eklenmez.
+- ICMP filtrelenebilir; yanıt kaybı oyun/HTTPS trafiği kaybıyla eşdeğer
+  değildir. 10 örnekte P95 maksimuma eşittir; uzun vadeli güvenilirlik
+  ölçümü değildir. Otomatik ağ seçim puanı değişmedi. ICMP tanılaması
+  bağımsız ve isteğe bağlıdır, HTTPS hata oranı ile karıştırılmaz.
+- 174 otomatik test geliştirme ortamında başarılı. Gerçek Windows ICMP
+  API çağrısı, canlı Wi-Fi ve EXE derlemesi doğrulanmadı.
+- API belgesi: https://learn.microsoft.com/en-us/windows/win32/api/icmpapi/nf-icmpapi-icmpsendecho2ex
+
+1.2 PREVIEW - ÇOKLU SUNUCU HIZ ÖLÇÜMÜ
+- Her tam testte EURONET (Türkiye) ve Serverius (Hollanda) sabit HTTPS
+  test dosyaları sırayla denenir. İki geçerli ölçümün medyanı (iki değer
+  için aritmetik ortalama), tek geçerli ölçüm varsa o değer gösterilir.
+  Başarısız sunucu sıfır Mbps sayılmaz; 0/2 olduğunda hız bilinmiyor.
+- Her sunucunun sonucu ve 0/2, 1/2, 2/2 kapsamı durum sütununda,
+  işlem günlüğünde ve mevcut CSV Durum alanında gösterilir.
+- Sağlıklı mevcut ağdan geçiş için ortak başarılı sunuculardaki
+  hızlar karşılaştırılır ve modun puan marjı aranır. Ortak sunucu yoksa
+  mevcut ağ korunur. Çevrimdışı kurtarma ve hafif test değişmedi.
+- Tam test başına iki indirme, toplam yaklaşık 20-21 MB, 24 MB tahmini
+  rezerv; mevcut günlük limitler korunur. TLS doğrulaması ve IPv4 kaynak
+  adresi kontrolü sürer. Beklenmeyen HTTP/MIME/boyut reddedilir.
+- curl 8.4 öncesinde boyutu önceden bilinmeyen yanıtlar için max-filesize
+  kesin sınır değildir. Bütçe gerçek toplam trafik kotası değildir.
+- Sunucuların test dosyası sayfaları: https://speedtest.euronet.net.tr/
+  ve https://speedtest2.serverius.net/ . Test dosyası erişimi canlı olarak
+  doğrulanmamıştır; sunucu yolu, TLS, yük ve mesafe sonucu etkiler.
+- Yük tanılaması hâlâ tek EURONET indirmesi kullanır; yükleme hız testi
+  eklenmemiştir. Windows üzerinde canlı bağlantı/EXE testi yapılmadı.
+- Eski onaylar, CSV ve öğrenme dosyaları korunur; eski hızlar tek sağlayıcı
+  ile ölçülmüş olabilir. Yeni karşılaştırmalar aynı turun verisine dayanır.
+
+1.1 PREVIEW - YENİ ANA PANEL
+- Sinyal, fiziksel bağlantı hızı, son indirme testi ve HTTPS süresi ayrı
+  kartlarda gösterilir. Kartlar canlı hız testi değildir. Eski ölçümler
+  kartlarda gösterilmez; tabloda eski olarak işaretlenir.
+- Ağ adına göre arama; tüm, onaylı, onaysız ve ölçülmüş ağ filtreleri.
+- Sütun başlıklarına tıklayarak sıralama; boş ölçümler her zaman sonda.
+- Tablo kaydırma çubukları, bağlı ağ vurgusu ve yenilemede seçimi koruma.
+- Günlük test bütçesi ilerleme çubuğu ve uygulama durum satırı.
+- Görünüm değişiklikleri ağ seçimi veya güvenlik politikasını değiştirmez.
+- Ölçüm tazelik süresi seçili modun karşılaştırma aralığının iki katıdır.
+- Windows donanımında canlı bağlantı ve EXE derlemesi henüz doğrulanmadı.
+
+1.0 RC1 - TANILAMA VE MODA GÖRE AĞ SEÇİMİ
+- Dengeli, Performans ve Kararlılık artık ağ seçiminde farklı ağırlık
+  kullanır. Sırasıyla hız/sinyal/gecikme/sapma/HTTPS başarı yüzdesi:
+    Dengeli:     45 / 15 / 15 / 10 / 15
+    Performans:  65 / 10 / 10 /  5 / 10
+    Kararlılık:  15 / 10 / 25 / 25 / 25
+  Mevcut geçmiş ve CSV puanları dengeli referans ölçeğini korur.
+  Aday ön sıralaması da eski dengeli öğrenme ölçeğini kullanır.
+- Ağ tanılama düğmesi: yalnızca mevcut onaylı açık ağa beş HTTPS isteği
+  gönderir. Giriş ekranı şüphesi varsa HTTP 204 kontrolü yapılır.
+  Üç başarısız otomatik sağlık isteğinden sonra da bu kontrol yapılır.
+  HTTPS doğrulanmadan HTTP 204 internet başarısı sayılmaz. Yönlendirme
+  izlenmez, parola veya başka kullanıcı bilgisi gönderilmez.
+- DNS süresi curl sistem adı çözümleme süresidir; önbellek dahil olabilir,
+  DNS sorgusunun seçili WLAN arayüzünden gittiği garanti edilmez.
+  İstek hatası yüzdesi ICMP paket kaybı değildir.
+- İsteğe bağlı yük testi bir indirme çalışırken HTTPS gecikmesini ölçer.
+  24 MB bütçe ayrılır, aktif trafik varsa test atlanır. En az iki başarılı
+  ve indirme süresiyle tamamen örtüşen örnek şarttır. Çok hızlı bağlantıda
+  örnek alınamayabilir. Bu kısa test kesin bufferbloat ölçümü veya tam
+  bağlantı kapasitesi testi değildir; yükleme yönü test edilmez.
+- Güvenlik notları: aynı SSID altında şifreli erişim noktası görülmesi veya
+  geçmişte ölçülmemiş BSSID yalnızca uyarı niteliğindedir. Bu durumlar
+  sahte AP kanıtı değildir. SSID/BSSID taklit edilebilir; ağın işletmeye
+  ait olduğunu doğrula. Onay mekanizması değişmedi, portal atlanmaz.
+- Sürüm adayıdır (RC1); Windows canlı testleri ve gerçek EXE derlemesi
+  tamamlanmadan nihai üretim sürümü sayılmaz.
+
+EXE OLUŞTURMA VE KURULUM (v0.9 altyapısı)
+- Bu ZIP, Windows'ta EXE üreten kaynak ve kurulum paketidir; önceden
+  derlenmiş veya dijital imzalı bir EXE içermez.
+- Önce eski WiFiPilot'u sistem tepsisinden tamamen kapat. ZIP'i normal
+  bir klasöre çıkart. Python 3.12 önerilir; kurulu değilse normal PowerShell:
+  winget install -e --id Python.Python.3.12
+- Kur.cmd: geçici sanal ortamda PyInstaller kurar, testleri çalıştırır,
+  tek dosyalı EXE oluşturur ve yerel açılış kontrolünü çalıştırır.
+  Paket indirme için internet gerekir. Kurulum kullanıcıya özel yapılır;
+  yönetici yetkisi ve güvenlik ayarlarını değiştirmek gerekmez.
+- Hedef: %LOCALAPPDATA%\Programs\WiFiPilot\WiFiPilot.exe
+  Masaüstü ve Başlat menüsüne kısayol eklenir, Windows uygulama listesine
+  kaldırma kaydı yazılır. Önceden etkin başlangıç kaydı varsa güncellenmesi
+  için izin istenir; yeni başlangıç kaydı kendiliğinden oluşturulmaz.
+- EXE-Olustur.cmd: yalnızca dist\WiFiPilot.exe oluşturur, kurulum yapmaz.
+  Oluşturulan EXE imzasızdır, Windows güvenlik denetimlerine tabidir.
+- Kaldir.cmd (kurulu klasörde) veya Windows uygulama listesi: programı
+  kaldırır; önce sistem tepsisinden çık. Ayarlar ve ölçüm geçmişi
+  %LOCALAPPDATA%\WiFiPilot dizininde kalır. Eski WiFiPilot başlangıç kaydı
+  da kaldırılır. PowerShell çalıştırma ilkesi betiği engellerse ilkeyi
+  değiştirmeden, güvenilir yerel kurulum betiğini incele ve kurumsal
+  bilgisayarda yöneticine danış.
+- Yerel diagnostics.log, diagnostics.log.1 ve diagnostics.log.2: her biri
+  yaklaşık 512 KiB ile sınırlı; bağlantı adları ve hata ayrıntıları
+  içerebilir. Otomatik dışa aktarım yoktur. EXE'nin --self-test seçeneği
+  Tkinter, gerekli Windows DLL'leri ve curl.exe varlığını denetler;
+  Wi-Fi ağına bağlanmaz ve hız testi yapmaz.
+- 116 test Linux üzerinde başarılı; Windows EXE derlemesi, kayıt defteri,
+  kurulum/kaldırma ve canlı Wi-Fi testleri bu ortamda çalıştırılmadı.
+  Kur.cmd gerçek Windows ortamında derleme ve açılış kontrolü yapacaktır.
+  Bu kontrol canlı Wi-Fi testinin yerini tutmaz.
+
+
+KAYNAK MODU VE GENEL KULLANIM
+1. EXE kurduysan kısayolu aç; kaynak modunda Baslat.cmd dosyasına çift tıkla.
+2. Python kurulu değilse PowerShell: winget install -e --id Python.Python.3.12
+   Kurulumdan sonra terminali yeniden aç. Python Tkinter bileşeni dahil olsun.
+3. Ağ taraması için Windows Konum Hizmetleri ve masaüstü uygulamalarının
+   konum izni gerekebilir. Ayarlar > Gizlilik ve güvenlik > Konum.
+4. İşletmenin misafirler için sunduğunu doğruladığın açık ağı seç,
+   Seçili ağı onayla düğmesine bas. Önce Mevcut ağı ölç ile deneyebilirsin.
+5. Dengeli / Performans / Kararlılık modunu seç. Otomatik geçişi etkinleştir.
+6. Şifreli veya onaysız ağ mevcutsa uygulama onu kesmez. Gerekiyorsa Windows
+   Wi-Fi menüsünden onaylı misafir ağına geç.
+7. Giriş ekranı varsa resmi işlemi tarayıcıda kendin tamamla. Uygulama parola,
+   SMS, ödeme veya diğer erişim kısıtlamalarını aşmaz.
+
+MODLAR (yaklaşık süreler; ölçüm süreleri ayrıca eklenir)
+                  Dengeli    Performans   Kararlılık
+Tarama (sn)            60            30           90
+Tam test (dk)          15            10           30
+Sağlık (sn)            60            30           45
+Geçiş farkı (puan)      8             6           12
+Aday sayısı             3             4            3
+Trafik eşiği (Mbps)   0,5           1,0         0,25
+Test bütçesi (MB)     240           480          120
+
+ÖZELLİKLER
+- v0.8 Tercihler düğmesi: Windows kullanıcı oturumu ile başlatmayı aç/kapat;
+  otomatik geçiş tercihini hatırlamayı ayrıca onayla; başlangıçta gizlemeyi
+  ve bağlantı kurtarmayı ayarla. Başlangıç kaydı varsayılan olarak eklenmez.
+  Mod ve bildirim tercihleri de yerel preferences.json dosyasında saklanır.
+  Ayar bozuksa güvenli varsayılanlar kullanılır. Eski onay ve geçmiş korunur.
+- Windows başlangıç kaydı HKCU\Software\Microsoft\Windows\CurrentVersion\Run
+  altında WiFiPilot adıyla tutulur; yönetici yetkisi gerekmez. ZIP'i kalıcı bir
+  klasöre çıkar. Klasörü taşırsan Tercihler'den yolu güncelle. Programı
+  silmeden önce başlangıç kaydını devre dışı bırak. Alternatif kaldırma:
+  PowerShell: Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name WiFiPilot
+  Windows Görev Yöneticisi başlangıç ayarları kaydı engelleyebilir; kaydın
+  var olması Windows'un başlatmayı garanti ettiği anlamına gelmez.
+- Tek örnek: v0.8 ve uyumlu sonraki sürümler, aynı kullanıcı veri dizinindeki
+  işletim sistemi dosya kilidini paylaşır; ikinci örnek açılmaz. Önceki
+  sürümler bu kilidi kullanmadığı için v0.7 ve daha eski sürümleri kapat.
+- Hafif kurtarma: yalnızca otomatik geçiş açık ve Wi-Fi bağlantısı tamamen
+  kopmuşsa çalışır. Son başarılı ağ (bu oturumdaki) önceliklidir; en fazla
+  üç onaylı, yeterli sinyalli açık ağ denenir. HTTPS sağlık ölçümü ile
+  doğrular; büyük dosya indirmez ve hız testi bütçesini tüketmez.
+  Başarısız, hâlâ bağlantısız denemeler arasında 30-600 saniye bekler.
+  Bağlanmış fakat interneti olmayan ağlarda mevcut sağlık/karşılaştırma
+  mekanizması kullanılır; giriş ekranı gerekirse kullanıcı tamamlar.
+  Kurtarma sırasında hiçbir doğrulanmış ağ yoksa son ilişkilendirme
+  kalabilir; kullanıcı Windows Wi-Fi menüsünden ağı seçebilir.
+  Kurtarma kapalıysa eski tam karşılaştırma mekanizması kullanılır.
+- Windows API, kayıt defteri ve sistem tepsisi gerçek Windows ortamında
+  test edilmedi; 88 test Linux ortamında (Windows çağrıları taklit edilerek)
+  çalıştırıldı. Başlangıç kaydı kullanıcı onayıyla, uygulama içinden yazılır.
+- v0.7 Windows sistem tepsisi: ana penceredeki Tepsiye gizle düğmesi veya
+  X işareti pencereyi gizler; ağ taraması ve önceden etkinleştirilmiş otomatik
+  seçim çalışmayı sürdürür. Windows'un standart küçültme düğmesi normal
+  görev çubuğuna küçültür. Simge gizli simgeler (^) altında olabilir.
+  Simgeye sol tıklayarak pencereyi aç; sağ tıklayarak otomatik geçişi
+  yönet, 30 dk duraklat/devam et, testi iptal et veya tamamen çık.
+  Otomatik geçişi ilk açarken mevcut kullanıcı onayı hâlâ gereklidir.
+  Test sırasında tepsiden ağ değiştirme ayarları kapalıdır; iptal ve çıkış mümkündür.
+- Çıkış için ana penceredeki veya tepsi menüsündeki Çıkış seçeneğini kullan.
+  Devam eden ölçüm iptal edilir ve gerekiyorsa önceki ağa dönüş denenir.
+  Tepsi başlatılamazsa gizleme kapatılır ve normal pencere kullanılabilir.
+  Explorer yeniden başlatıldığında simgenin yeniden eklenmesi denenir.
+- Geçiş bildirimi isteğe bağlı, varsayılan kapalı ve kalıcı tercihtir.
+  Etkinleştirildiğinde tepsiye gizli iken yalnızca gerçekten seçilmiş ve
+  interneti doğrulanmış yeni ağa geçiş bildirilir; ara testler bildirilmez.
+  Windows bildirim ayarları gösterimi engelleyebilir. Simgenin araç ipucu
+  en son yayınlanmış bağlantı durumunu ve çalışma modunu gösterir.
+- Tepsiye gizleme RF, öğrenme ve canlı grafik yardımcı pencerelerini kapatır.
+  Bu işlem isteğe bağlı canlı HTTPS ölçümlerini durdurur; temel ağ yönetimi
+  devam eder. Duraklatma süresi dolduğunda arayüz, otomatik geçiş kapalı
+  olsa da güncellenir. Duraklatma taramayı değil otomatik izleme/testleri durdurur.
+- İlk açılış ve hata ayıklama için Baslat.cmd; konsol penceresi olmadan
+  çalıştırmak için Baslat-Konsolsuz.cmd (pyw/pythonw gerektirir).
+  Konsolsuz başlatma hatasında Baslat.cmd ile tekrar dene. Windows oturumuyla
+  otomatik başlatma isteğe bağlıdır. Otomatik geçiş, hatırlama seçeneği
+  açık değilse her yeni oturumda kapalıdır.
+- v0.6 Adaptif öğrenme: yalnızca tamamlanmış tam test girişimleri ve
+  doğrulanmış BSSID üzerinden öğrenir. Başarısız HTTPS testleri, erişim
+  noktası kesin olarak biliniyorsa sıfır puanla kaydedilir. Sadece hız
+  sunucusu yanıt vermeyen sağlıklı testler öğrenmeye alınmaz. İptaller,
+  AP değişimi, canlı ölçümler ve önceki hızın kopyalandığı sağlık kontrolleri
+  yeni öğrenme örneği oluşturmaz.
+- SSID+BSSID bazında son 30 gündeki en fazla 40 örnek ve 256 erişim noktası
+  tutulur. Yedi gün önceki ölçümün ağırlığı bugünkü ölçümün yarısıdır.
+  Güven göstergesi, zaman ağırlıklı beş örnekte %100'e ulaşan sezgisel
+  bir veri yeterliliği göstergesidir; istatistiksel güven aralığı değildir.
+  Öğrenilen puan RF aday puanına en fazla %40 ağırlıkla katılır; güncel
+  oturum ölçümleri ayrıca değerlendirilir. Son bağlantı kararı hâlâ mevcut
+  karşılaştırma sonuçları ve geçiş eşiği ile verilir.
+- Otomatik karşılaştırmada yeterli aday varsa en fazla bir mevcut test
+  kontenjanı, en az bir gündür denenmemiş veya geçmişi olmayan ağa ayrılır.
+  Mevcut ağ ve ilk sıradaki aday korunur; günlük bütçe veya aday sayısı
+  artmaz. Oturum içi başarısız girişimler de tekrar sıralamasında dikkate
+  alınır. BSSID'si doğrulanamayan girişimler kalıcı AP geçmişine yazılmaz.
+- Öğrenme düğmesi: puan, örnek sayısı, güven, tarihsel indirme hızı,
+  HTTPS başarı oranı ve son test zamanı. Sıfırlama yalnızca learning.json
+  verisini temizler. Kayıtlar yerelde %LOCALAPPDATA%\WiFiPilot\learning.json
+  dosyasındadır. Eski kayıtlar kullanımda 30 gün sonra yok sayılır ve
+  yeni kayıt sırasında temizlenir. Onay kaldırılırsa öğrenme ekranında
+  görünmez; dosyadan silmek için öğrenmeyi sıfırla. Eski CSV, BSSID bilgisi
+  içermediği için öğrenme verisine dönüştürülmez; eski ayarlar korunur.
+- v0.5 Canlı grafikler: ayrı pencere; son 5 dakika için adaptör indirme ve
+  yükleme trafiği, sinyal yüzdesi, fiziksel alım link hızı ve isteğe bağlı
+  HTTPS ilk yanıt süresi (TTFB). Yaklaşık 5 saniyede bir aynı seçili adaptörün
+  sayaçları okunur; örnekleme Windows komutunun süresine göre uzayabilir.
+  İkinci salt okunur WLAN oturumu kullanılır; izleyici kendi başına ağ taramaz,
+  bağlantı kurmaz veya hız testi başlatmaz. Pencere kapatılınca örnekleme durur.
+- Canlı trafik değerleri adaptörün gerçek alım/gönderim sayaç farkıdır, internet
+  kapasitesi veya yalnızca uygulama trafiği değildir; yerel ve hız testi trafiği
+  de dahildir. Test sırasında gözlenen örnekler işaretlenir. Sayaç sıfırlaması,
+  gözlenen AP değişimi, uzun ölçüm boşluğu veya test durumu değişiminde oran
+  hesaplanmaz. İki örnek arasındaki çok kısa ağ değişimleri gözden kaçabilir.
+- HTTPS gecikme kontrolü varsayılan kapalıdır. Açarsan yalnızca onaylı açık
+  ağda, yaklaşık 15 saniyede bir gstatic.com/generate_204 isteği yapılır.
+  Ana işçi üzerinden yürütülür; hız karşılaştırması ile aynı anda çalışmaz,
+  duraklatmada bekler. Bu kontrolün aralığı işçi meşgulse uzayabilir. Son
+  5 dakikadaki en fazla 10 örnekten medyan gecikme, ardışık başarılı örneklerin
+  sapması ve başarılı HTTPS isteği yüzdesi gösterilir. IPv4 yoksa veya istek
+  başarısızsa gecikme çizgisinde boşluk oluşur. Bu değerler ICMP ping, ağ
+  düzeyinde paket kaybı veya gerçek RF jitter değildir. Kontrol kapatıldığında
+  sırada olmayan devam eden istek kendi zaman aşımında tamamlanabilir.
+- Canlı grafikler RAM'de tutulur; pencere kapatılınca silinir. CSV tam test
+  geçmişi ve ağ onayları önceki sürümden korunur. Canlı grafikler mevcut ağ
+  seçim algoritmasını değiştirmez. Grafikteki fiziksel link Mbps değeri
+  internet hız testi değildir.
+- v0.4 RF önceliği: sinyal kalitesi %70, RSSI %15, tahmini kanal
+  sakinliği %15. Aynı kanalda daha güçlü komşular daha fazla RF baskısı
+  oluşturur. 2.4 GHz için 20 MHz varsayımıyla komşu kanal örtüşmesi de
+  hesaba katılır. 5/6 GHz için yalnızca aynı merkez frekans kullanılır.
+  Bu değer bir girişim veya kanal meşguliyeti ölçümü DEĞİLDİR.
+- Son oturumdaki aynı BSSID ölçümleri güncelse, başarılı tam testin
+  internet puanı RF aday önceliğine %25 ağırlıkla katılır; yakın tarihli
+  başarısız/kararsız ölçüm 15 puan düşürür. Süre aşımında kullanılmaz.
+  BSS verisi olmayan ağlar için sinyal kalitesi kullanılır. Adaylar
+  onaylı ve açık olmalıdır. RF önceliği yalnızca test sırasını etkiler;
+  nihai seçim önceki gerçek internet puanına ve geçiş eşiğine dayanır.
+- Seçilen ağa tekrar bağlanılırsa BSSID değişmese bile HTTPS erişimi
+  yeniden doğrulanır. Üç denemenin en az ikisi başarılı olmalıdır.
+  BSSID aynı kalırsa başarılı hız testi korunur; değişirse yeni AP'ye
+  eski hız aktarılmaz. Başarısız doğrulamada önceki ağa dönülmeye çalışılır.
+- RF analizörü tablosunda tahmini RF baskısı ve RF puanı görünür.
+  Ağ listesinde RF önceliği ve internet puanı ayrı sütunlardır.
+- RF analizörü: her fiziksel erişim noktası ayrı satırda, BSSID, RSSI (dBm),
+  bant, kanal, sinyal, Wi-Fi standardı, aynı kanalda görülen farklı BSSID
+  sayısı ve varsa o AP üzerinde yapılan son oturum hız testi gösterilir.
+  Varsayılan görünüm açık adaylardır; diğer ağlar yalnızca gözlem amacıyla
+  gösterilebilir. Kanal AP sayısı gerçek kanal meşguliyeti değildir;
+  gerçek kanal genişliği ve radyo kullanım süresi ölçülmez. Bilgiler sürücü tarama önbelleğinden gelir.
+- Aynı SSID altında AP değişirse eski hız yeni AP'ye aktarılmaz. Test sırasında
+  gözlenen AP değişiminde ölçüm reddedilir. Windows erişim noktası seçimini
+  yönetir; bu sürüm belirli bir BSSID'ye otomatik geçişi zorlamaz. Yeni AP
+  üzerinden yeniden bağlanıldığında internet yeniden kontrol edilir.
+- Yalnızca yayın yapan, bağlanılabilir, açık ve şifrelemesiz altyapı ağları
+  listelenir. SSID başına bir satır. Aynı SSID'deki AP'yi Windows seçer.
+- Sadece onaylı ağlar adaydır; yeni aday için en az %30 sinyal gerekir.
+  Mevcut onaylı ağ karşılaştırmaya dahil edilir. Bir turda RF önceliği en yüksek adaylar
+  test edilir; her zaman görünür bütün ağların testi yapılmaz.
+- Tam test: 3 HTTPS denemesi, 2 x yaklaşık 10 MB indirme. Her aday için
+  24 MB tahmini bütçe ayrılır (başarısız deneme dahil). Bütçe budget.json dosyasında tutulur; gün değişiminde sıfırlanır.
+  Uygulamayı aynı anda birden fazla kez çalıştırma.
+  Bu bir kesin ağ trafiği kotası değildir; sağlık kontrolleri ayrıca trafik
+  oluşturur. Kullanılmamış rezerv geri verilmez.
+- Dengeli puanı: hız %45 (logaritmik, 150 Mbps'de tavan), sinyal %15,
+  gecikme %15, sapma %10, başarılı HTTPS isteği %15. Gecikme HTTPS TTFB,
+  sapma ardışık başarılı ölçümler farkı, hata yüzdesi başarısız HTTPS
+  istek oranıdır. ICMP ping, paket kaybı veya uzun vadeli jitter değildir.
+  Üç isteğin ikisi başarısızsa ağ tam ölçümlü adaylar arasında tercih edilmez.
+- Otomatik tam karşılaştırma öncesinde seçili adaptörün iki trafik sayacı
+  örneğinden ortalama toplam alım/gönderim hesaplanır. Trafik eşik üzerindeyse
+  veya sayaçlar okunamazsa karşılaştırma ertelenir. Manuel test bu korumayı
+  kullanmaz. Bu özellik oyun ve aramaları kesin olarak algılayamaz; düşük
+  bant genişlikli bir görüşme eşiğin altında kalabilir. Tarama ve sağlık
+  kontrolü de aktif modda devam eder. Önemli indirme/oyunda otomatik modu
+  kapat veya 30 dk duraklat. Bir Wi-Fi adaptörü ile farklı ağın testi geçici
+  kesinti yaratır; uygulama kesintisiz geçiş garanti etmez.
+- Mevcut ağı ölç: yalnızca mevcut onaylı açık ağda tam test.
+- Testi iptal et: devam eden curl/Windows çağrısı bitince iptal uygulanır;
+  karşılaştırmada önceki onaylı ağa dönmeye çalışılır. Çıkış da aynı şekilde
+  bekler. Windows bağlantı kurma talebi her zaman iptal edilemeyebilir.
+- Başarılı internet doğrulaması olmayan yeni bir ağ bilerek kazanan olarak
+  seçilmez. Önceden bağlantı yoksa son denenen ağda kalınabilir; giriş
+  ekranını elle kontrol etmek gerekebilir.
+- CSV geçmişi düğmesi yerel ölçüm dosyasını açar. Ölçümler yerel olarak
+  %LOCALAPPDATA%\WiFiPilot\measurements.csv dosyasında tutulur. Excel veya
+  metin editörü ile açılabilir. Onay listesi aynı klasörde approved.json.
+  Önceki sürümlerin onay ve CSV dosyalarıyla uyumludur. Silmek için uygulamayı kapat ve dosyaları sil.
+
+GİZLİLİK VE SINIRLAR
+- Bir ağın parolasız olması ücretsiz veya yetkili erişim olduğunu göstermez.
+  SSID aynı adlı sahte ağlara karşı güvence değildir. BSSID gösterilir ancak kimlik doğrulama mekanizması değildir.
+  Yalnızca işletmenin resmi misafir ağlarını onayla. Windows ağ profilini
+  Genel (Public) tut. HTTPS kullan; duyarlı işlemlerde güvenilir ağ tercih et.
+- HTTPS sertifika kontrolü kapatılmaz. Test trafiği seçilen adaptörün IPv4
+  adresine bağlanır. gstatic.com/generate_204 ve
+  speedtest.euronet.net.tr/10mb.test ve speedtest2.serverius.net/files/10mb.bin ölçüm uç noktaları kullanılır. VPN,
+  proxy, sunucu arızası veya IPv6-only ağlar sonucu etkileyebilir.
+  Hız sunucuya özgü ölçümdür; bağlantının teorik azami hızı değildir.
+- Uygulama hız sınırını kaldırmaz, birden çok ağı birleştirmez, özel ağ
+  parolalarını okumaz, sürücü veya kayıt defteri ayarlarını değiştirmez.
+- Windows'ta çalışan gerçek donanımda, Windows arayüzünde ve canlı hız
+  testinde bu paket doğrulanmamıştır. Bu sürümün Windows tepsi simgesi, sağ tık menüsü ve bildirimleri gerçek Windows ortamında doğrulanmamıştır.
+  Kaynak kodu ve güncel otomatik birim/simülasyon testleri
+  dahildir; güncel sonuçlar TEST_SONUCLARI.txt dosyasındadır.
+  Yerel test: py -3 -m unittest -v
+
+Teknik kaynaklar:
+https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapterstatistics
+https://learn.microsoft.com/windows/win32/nativewifi/wi-fi-access-location-changes
+https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanscan
+
+https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetnetworkbsslist
+
+https://learn.microsoft.com/en-us/windows/win32/shell/taskbar
+https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-notifyicondataw

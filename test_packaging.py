@@ -47,7 +47,7 @@ class PackagingTests(unittest.TestCase):
             for h in old: logger.addHandler(h)
 
     def test_packaging_assets_present(self):
-        for name in ('requirements-build.txt','version_info.txt','Kaldir.ps1','Kaldir.cmd','Kur.cmd','EXE-Olustur.cmd'):
+        for name in ('requirements-build.txt','freeze_windows.py','version_info.txt','Kaldir.ps1','Kaldir.cmd','Kur.cmd','EXE-Olustur.cmd'):
             self.assertTrue((build_windows.ROOT/name).is_file(),name)
 
     def test_build_version_metadata(self):

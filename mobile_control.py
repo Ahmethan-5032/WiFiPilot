@@ -4,6 +4,7 @@ HTTP threads never call Tk, WLAN or worker commands directly.
 import json
 import re
 import secrets
+import socket
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -93,6 +94,16 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         for k,v in {'Content-Type':kind,'Content-Length':str(len(data)), 'Cache-Control':'no-store', 'Pragma':'no-cache', 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",'Connection':'close'}.items(): self.send_header(k,v)
         self.end_headers(); self.wfile.write(data); self.close_connection=True
+        if self.command == 'POST' and code >= 400:
+            # On Windows a close with an unread request body can reset the
+            # connection before the client receives the rejection. Finish
+            # writing first, then discard at most one small pending chunk.
+            try:
+                self.connection.shutdown(socket.SHUT_WR)
+                self.connection.settimeout(0.1)
+                self.connection.recv(MAX_BODY + 1)
+            except OSError:
+                pass
     def json(self, code, data): self.reply(code,'application/json; charset=utf-8',json.dumps(data,ensure_ascii=False,allow_nan=False))
     def allowed_host(self):
         host=self.headers.get('Host','')

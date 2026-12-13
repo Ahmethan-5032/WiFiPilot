@@ -1,4 +1,4 @@
-WiFiPilot 3.1 Preview — Sürüm merkezi
+WiFiPilot 3.2 Preview — Sürüm merkezi
 
 Yayımlayan: Resmî depo: https://github.com/Ahmethan-5032/WiFiPilot. Alıcının okuma erişimi olduğundan emin ol. Her test edilmiş sürümü ayrı bir Release olarak yayınla. Sürüm notlarını ekle. İmzalı dağıtım tercih edilir. Bu paket herhangi bir GitHub deposu oluşturmaz, dosya yüklemez veya sertifika sağlamaz.
 
@@ -8,9 +8,11 @@ Sürüm merkezi otomatik indirme, otomatik kurulum, arka plan ağ sorgusu, uzakt
 
 Adaptör yetenekleri: Tanılama ve araçlar > Adaptör yetenekleri > Yetenekleri oku. Yerel Windows netsh çıktısı okunur. 802.11be ifadesinin görülmesi gerçek bağlantının Wi-Fi 7 olduğunu kanıtlamaz; 6 GHz veya MLO hakkında otomatik çıkarım yapılmaz.
 
-Yol haritası (korundu):
+Bağlantı performansı (3.2): Tanılama ve araçlar > Bağlantı performansı bölümünde son HTTPS ölçümlerini ve hız değişimini inceleyin. İlk veriyi oluşturmak için onaylı ağda Mevcut ağı ölç düğmesini kullanın. Panel kendi başına test başlatmaz.
+
+Yol haritası
 v3.1 Wi-Fi 7 ve adaptör yetenek analizi + sürüm merkezi
-v3.2 Gelişmiş bağlantı performansı analizi
+v3.2 Gelişmiş bağlantı performansı analizi (ön sürüm)
 v3.3 Akıllı frekans ve kanal önerileri
 v3.4 Uzun vadeli ağ performansı istatistikleri
 v3.5 Otomatik performans profili kalibrasyonu

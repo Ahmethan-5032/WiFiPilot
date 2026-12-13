@@ -4,7 +4,7 @@ No updater, background requests, download, installation or remote commands.
 import re
 import webbrowser
 
-VERSION = '3.1.0-preview'
+VERSION = '3.2.0-preview'
 DEFAULT_REPOSITORY = 'Ahmethan-5032/WiFiPilot'
 _OWNER = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\Z', re.ASCII)
 _REPO = re.compile(r'[A-Za-z0-9_.-]{1,100}\Z', re.ASCII)
@@ -41,5 +41,5 @@ def show_release_center(root, tk, ttk, messagebox):
         except (ValueError, OSError, webbrowser.Error) as exc:
             messagebox.showerror('Sürüm merkezi', str(exc), parent=window)
     ttk.Button(frame, text='Güncellemeleri GitHub’da kontrol et', command=navigate).pack(anchor='w', pady=8)
-    ttk.Label(frame, text='Bu panel arka planda güncelleme indirmez, dosya değiştirmez veya çalıştırmaz. Depo henüz yayımlanmadıysa sayfa erişilemeyebilir.', wraplength=600).pack(anchor='w', pady=8)
+    ttk.Label(frame, text='Bu panel arka planda güncelleme indirmez, dosya değiştirmez veya çalıştırmaz.', wraplength=600).pack(anchor='w', pady=8)
     return window

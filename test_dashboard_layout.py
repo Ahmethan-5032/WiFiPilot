@@ -63,6 +63,17 @@ class LayoutTests(unittest.TestCase):
                     self.assertGreaterEqual(button.winfo_width(),button.winfo_reqwidth()-3,title)
                 for page in notebook.tabs():
                     notebook.select(page); root.update_idletasks(); states.append(bool(cancel.winfo_ismapped()))
+                notebook.select(notebook.tabs()[1])
+                root.update_idletasks()
+                for title in ('Bağlantı performansı', 'CSV geçmişi', 'Sürüm merkezi', 'Adaptör yetenekleri'):
+                    button = next(w for w in widgets if isinstance(w, ttk.Button) and w.cget('text') == title)
+                    self.assertTrue(button.winfo_ismapped(), title)
+                    self.assertGreaterEqual(button.winfo_width(), button.winfo_reqwidth()-3, title)
+                    if title == 'Bağlantı performansı':
+                        button.invoke()
+                        root.update_idletasks()
+                        self.assertTrue(any(isinstance(w, tk.Toplevel) and title in w.title()
+                                            for w in root.winfo_children()))
                 log=next(w for w in widgets if isinstance(w,tk.Text)); states.append('Test olayı' in log.get('1.0','end'))
                 worker.events.put(('busy',False)); notebook.select(notebook.tabs()[0]); root.after(350,inspect_after)
             except Exception as exc: errors.append(exc); root.quit()

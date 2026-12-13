@@ -28,7 +28,7 @@ class PreferenceTests(unittest.TestCase):
                 p.write_text(v); self.assertFalse(Preferences.load(p).initial_auto({b'a'})); self.assertEqual(Preferences.load(p).mode,'Dengeli')
     def test_startup_quoted(self):
         with tempfile.TemporaryDirectory(prefix='Wifi Pilot ') as d:
-            p=Path(d); exe=p/'python.exe'; exe.touch(); (p/'pythonw.exe').touch(); script=p/'wifi pilot.py'; script.touch()
+            p=Path(d).resolve(); exe=p/'python.exe'; exe.touch(); (p/'pythonw.exe').touch(); script=p/'wifi pilot.py'; script.touch()
             cmd=startup_command(exe,script); self.assertEqual(cmd,f'"{p / "pythonw.exe"}" "{script}" --startup')
     def test_startup_missing(self):
         with self.assertRaises(ValueError): startup_command('nonexistent.exe','nonexistent.py')

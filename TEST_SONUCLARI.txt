@@ -374,6 +374,7 @@ test_simulated_eight_hours_scan (test_release.ReleaseTests.test_simulated_eight_
 test_traffic_recheck_before_alternative (test_release.ReleaseTests.test_traffic_recheck_before_alternative) ... ok
 test_failure_not_reported_as_support (test_release_center.ReleaseCenterTests.test_failure_not_reported_as_support) ... ok
 test_no_implicit_wifi7 (test_release_center.ReleaseCenterTests.test_no_implicit_wifi7) ... ok
+test_official_repository (test_release_center.ReleaseCenterTests.test_official_repository) ... ok
 test_open_browser_only (test_release_center.ReleaseCenterTests.test_open_browser_only) ... ok
 test_reject_before_opening (test_release_center.ReleaseCenterTests.test_reject_before_opening) ... ok
 test_reject_external_or_assets (test_release_center.ReleaseCenterTests.test_reject_external_or_assets) ... ok
@@ -589,6 +590,6 @@ test_traffic (test_wifipilot.UpgradeTests.test_traffic) ... ok
 test_unstable (test_wifipilot.UpgradeTests.test_unstable) ... ok
 
 ----------------------------------------------------------------------
-Ran 589 tests in 4.216s
+Ran 590 tests in 6.734s
 
 OK

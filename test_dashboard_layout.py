@@ -76,6 +76,9 @@ class LayoutTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, patch.object(wifipilot,'os',SimpleNamespace(name='nt')), patch.object(wifipilot,'settings_path',return_value=Path(d)/'approved.json'), patch.object(wifipilot,'load_approved',return_value={b'Starbucks'}), patch.object(wifipilot,'Worker',side_effect=make_worker), patch('tray.Tray',return_value=tray), patch('tkinter.Tk',return_value=root), patch('runtime_support.report_crash',side_effect=crash):
             root.after(350,inspect); timeout=root.after(3000,root.quit)
             wifipilot.gui(); root.after_cancel(timeout)
+            # quit() leaves Tk callbacks pending until this test destroys the root.
+            for callback in root.tk.splitlist(root.tk.call('after', 'info')):
+                root.after_cancel(callback)
         self.assertFalse(errors,errors)
         self.assertEqual(states,[(3,'disabled','normal'),True,True,True,True,'normal',('scan',None)])
 

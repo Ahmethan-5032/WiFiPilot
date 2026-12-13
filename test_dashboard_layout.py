@@ -85,7 +85,7 @@ class LayoutTests(unittest.TestCase):
             except Exception as exc: errors.append(exc)
             finally: root.quit()
         def crash(exc,tb): errors.append(exc); root.quit()
-        with tempfile.TemporaryDirectory() as d, patch.object(wifipilot,'os',SimpleNamespace(name='nt')), patch.object(wifipilot,'settings_path',return_value=Path(d)/'approved.json'), patch.object(wifipilot,'load_approved',return_value={b'Starbucks'}), patch.object(wifipilot,'Worker',side_effect=make_worker), patch('tray.Tray',return_value=tray), patch('tkinter.Tk',return_value=root), patch('runtime_support.report_crash',side_effect=crash):
+        with tempfile.TemporaryDirectory() as d, patch.object(wifipilot,'os',SimpleNamespace(name='nt')), patch.object(wifipilot,'settings_path',return_value=Path(d)/'approved.json'), patch.object(wifipilot,'load_approved',return_value={b'Starbucks'}), patch.object(wifipilot,'Worker',side_effect=make_worker), patch('tray.Tray',return_value=tray), patch('auto_update.check',return_value=None), patch('tkinter.Tk',return_value=root), patch('runtime_support.report_crash',side_effect=crash):
             def schedule_inspection():
                 # Count from widget creation, not module loading on a cold start.
                 if any(isinstance(w,ttk.Notebook) for w in descendants(root)):

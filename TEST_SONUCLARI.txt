@@ -86,6 +86,41 @@ test_native_mock (test_application_intelligence.RuleTests.test_native_mock) ... 
 test_priority (test_application_intelligence.RuleTests.test_priority) ... ok
 test_same_priority_same_mode (test_application_intelligence.RuleTests.test_same_priority_same_mode) ... ok
 test_save_load (test_application_intelligence.RuleTests.test_save_load) ... ok
+test_approved_starts_download_only_after_prompt (test_auto_update.CenterTests.test_approved_starts_download_only_after_prompt) ... ok
+test_auto_check_notifies_once_without_download (test_auto_update.CenterTests.test_auto_check_notifies_once_without_download) ... ok
+test_busy_waits_for_user (test_auto_update.CenterTests.test_busy_waits_for_user) ... ok
+test_denied_does_not_download (test_auto_update.CenterTests.test_denied_does_not_download) ... ok
+test_disabled_skips_start_manual_available (test_auto_update.CenterTests.test_disabled_skips_start_manual_available) ... ok
+test_helper_only_starts_after_orderly_shutdown (test_auto_update.CenterTests.test_helper_only_starts_after_orderly_shutdown) ... ok
+test_network_error_releases_buttons (test_auto_update.CenterTests.test_network_error_releases_buttons) ... ok
+test_opt_out_during_check_suppresses_notification (test_auto_update.CenterTests.test_opt_out_during_check_suppresses_notification) ... ok
+test_source_does_not_replace_python (test_auto_update.CenterTests.test_source_does_not_replace_python) ... ok
+test_bounded_read_without_content_length (test_auto_update.Discovery.test_bounded_read_without_content_length) ... ok
+test_discovery_requests_metadata_only (test_auto_update.Discovery.test_discovery_requests_metadata_only) ... ok
+test_drafts_invalid_and_non_release_tags (test_auto_update.Discovery.test_drafts_invalid_and_non_release_tags) ... ok
+test_invalid_size_digest_and_status (test_auto_update.Discovery.test_invalid_size_digest_and_status) ... ok
+test_major_update (test_auto_update.Discovery.test_major_update) ... ok
+test_no_downgrade_or_equal (test_auto_update.Discovery.test_no_downgrade_or_equal) ... ok
+test_numeric_order (test_auto_update.Discovery.test_numeric_order) ... ok
+test_preview_sees_previews (test_auto_update.Discovery.test_preview_sees_previews) ... ok
+test_preview_to_stable (test_auto_update.Discovery.test_preview_to_stable) ... ok
+test_stable_skips_previews (test_auto_update.Discovery.test_stable_skips_previews) ... ok
+test_unsupported_package_is_manual_only (test_auto_update.Discovery.test_unsupported_package_is_manual_only) ... ok
+test_untrusted_redirects (test_auto_update.Discovery.test_untrusted_redirects) ... ok
+test_bad_staged_file_not_run (test_auto_update.LocalFiles.test_bad_staged_file_not_run) ... ok
+test_cleanup_is_scoped (test_auto_update.LocalFiles.test_cleanup_is_scoped) ... ok
+test_corrupt_preference_does_not_silently_enable (test_auto_update.LocalFiles.test_corrupt_preference_does_not_silently_enable) ... ok
+test_disabled_persists_and_history_bounded (test_auto_update.LocalFiles.test_disabled_persists_and_history_bounded) ... ok
+test_preserves_settings_approved_and_database (test_auto_update.LocalFiles.test_preserves_settings_approved_and_database) ... ok
+test_rollback_on_failed_self_test (test_auto_update.LocalFiles.test_rollback_on_failed_self_test) ... ok
+test_wrong_target_not_overwritten (test_auto_update.LocalFiles.test_wrong_target_not_overwritten) ... ok
+test_bad_manifest_prevents_exe_download (test_auto_update.SignedDownload.test_bad_manifest_prevents_exe_download) ... ok
+test_git_digest_disagreement (test_auto_update.SignedDownload.test_git_digest_disagreement) ... ok
+test_malformed_metadata (test_auto_update.SignedDownload.test_malformed_metadata) ... ok
+test_no_replay (test_auto_update.SignedDownload.test_no_replay) ... ok
+test_only_official_asset_paths_used (test_auto_update.SignedDownload.test_only_official_asset_paths_used) ... ok
+test_tampered_or_truncated_executable (test_auto_update.SignedDownload.test_tampered_or_truncated_executable) ... ok
+test_valid_windows_signature_and_tampering (test_auto_update.SignedDownload.test_valid_windows_signature_and_tampering) ... ok
 test_changed_candidate (test_autonomous_profiles.EngineTests.test_changed_candidate) ... ok
 test_confirmation (test_autonomous_profiles.EngineTests.test_confirmation) ... ok
 test_conflict (test_autonomous_profiles.EngineTests.test_conflict) ... ok
@@ -615,6 +650,6 @@ test_traffic (test_wifipilot.UpgradeTests.test_traffic) ... ok
 test_unstable (test_wifipilot.UpgradeTests.test_unstable) ... ok
 
 ----------------------------------------------------------------------
-Ran 615 tests in 8.717s
+Ran 650 tests in 8.127s
 
 OK

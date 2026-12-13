@@ -8,7 +8,7 @@ import sys
 import tempfile
 import venv
 
-VERSION = '3.2.1-preview'
+from auto_update import VERSION
 ROOT = Path(__file__).resolve().parent
 
 

@@ -1,36 +1,60 @@
-WiFiPilot 3.2.1 Preview — Sürüm merkezi
+WiFiPilot 3.2.2 Preview — Sürüm merkezi
 
-Windows x64 ön sürümünü indirme
-https://github.com/Ahmethan-5032/WiFiPilot/releases/tag/v3.2.1-preview
+Windows x64 ön sürümü
+https://github.com/Ahmethan-5032/WiFiPilot/releases/tag/v3.2.2-preview
 
-• WiFiPilot-v3.2.1-Preview-Windows-x64-Test-Signed.zip
-  WiFiPilot.exe, başlangıç adımları, kılavuz, imza ve test bilgileri.
-• WiFiPilot-v3.2.1-Preview-Test-Signed.exe
+İlk kurulum ve eski sürümden geçiş
+• WiFiPilot-v3.2.2-preview-Windows-x64.zip
+  Uygulama, başlangıç adımları, kılavuz, imza bilgileri ve test sonuçları.
+• WiFiPilot-v3.2.2-preview-Windows-x64.exe
   ZIP içindeki uygulamanın tek başına indirilebilen kopyası.
 • SHA256SUMS.txt
-  İndirilen ZIP ve EXE dosyalarının SHA-256 değerleri.
+  İndirilen dosyaların SHA-256 değerleri.
+• WiFiPilot-update.json
+  Güncelleyicinin kullandığı imzalı belge. Elle indirmeniz gerekmez.
 
-GitHub’ın “Source code” arşivleri kaynak kodunu içerir. Hazır uygulamayı
-çalıştırmak için yukarıdaki Windows paketlerinden birini seçin.
+v3.2.1 ve öncesi otomatik güncelleme içermez. Sistem tepsisinden çıkın,
+ZIP dosyasını çıkarın ve yeni WiFiPilot.exe dosyasını eski uygulamanın
+yerine koyun. Bu adım bir kez gerekir. GitHub’ın “Source code” arşivleri
+kaynak kodunu içerir.
 
-İmza ve doğrulama
-EXE, kendinden imzalı bir test sertifikası kullanır. Windows bu yayıncıya
-varsayılan olarak güvenmez. DigiCert zaman damgası imza zamanını doğrular.
-Yayıncı kimliği bir sertifika otoritesi tarafından doğrulanmadı.
-PowerShell’de Get-FileHash -Algorithm SHA256 -LiteralPath komutunun sonuna
-indirilen dosyanın yolunu ekleyin. Sonucu aynı sürümün SHA256SUMS.txt
-dosyasındaki değerle karşılaştırın. Ayrıntılar ZIP içindeki IMZA.txt dosyasındadır.
+Açılış kontrolü
+WiFiPilot açıldıktan sonra resmî GitHub deposunun herkese açık sürüm
+listesini HTTPS üzerinden bir kez kontrol eder. Bağlantınız yoksa
+uygulamayı kullanmaya devam edebilirsiniz. İstek için GitHub hesabı gerekmez.
+Ayarlar, ağ adları ve ölçüm geçmişi bu isteğe eklenmez. GitHub'a normal
+bir internet bağlantısı kurulur. Ön sürüm kullanıcıları yeni ön sürümleri
+ve kararlı sürümleri, kararlı sürüm kullanıcıları kararlı yayınları görür.
 
-Güncellemeleri takip etme
-1. WiFiPilot’ta Tanılama ve araçlar → Sürüm merkezi bölümünü açın.
-2. “Güncellemeleri GitHub’da kontrol et” düğmesine basın ve sayfanın
-   tarayıcıda açılmasını onaylayın.
-3. Sürüm notlarını inceleyin ve kullanmak istediğiniz paketi indirin.
-   Çalışan eski sürümü sistem tepsisinden kapatıp yeni sürümü açın.
+1. Tanılama ve araçlar → Sürüm merkezi bölümünü açın.
+2. “Açılışta güncellemeleri kontrol et” anahtarını istediğiniz zaman
+   kapatabilirsiniz. “Şimdi kontrol et” düğmesi her iki durumda da çalışır.
+3. “Sürüm notları” ile GitHub sayfasını açabilirsiniz. “İndir ve kur”
+   düğmesine basınca hedef sürüm ve boyut gösterilir. Onay vermezseniz
+   program indirilmez. Daha sonra tekrar deneyebilirsiniz.
+4. Onay verdiğinizde imzalı belge ve EXE doğrulanır. Ölçüm sürüyorsa
+   veya pencereyi kapattıysanız işlem bitince Sürüm merkezine dönün
+   ve “Kur ve yeniden başlat” düğmesini kullanın.
+5. Eski uygulama kapanır. Yalnızca EXE yenilenir ve çevrimdışı açılış
+   kontrolü yapılır. Kontrol başarılıysa yeni sürüm açılır.
 
-Sürüm merkezi arka planda güncelleme sorgulamaz, indirme veya kurulum
-başlatmaz. Yeni yayınlar için depoda Watch → Custom → Releases seçeneğini
-etkinleştirebilirsiniz.
+Tercih ve son 30 işlem %LOCALAPPDATA%\WiFiPilot\updates.json içinde
+saklanır. Tercihler, onaylı ağlar, CSV dosyaları ve usage.sqlite3
+veritabanı güncelleyici tarafından değiştirilmez.
+
+Kurulum yapılamazsa
+• EXE'nin bulunduğu klasöre yazma izni gerekir. İnternet bağlantısını
+  ve boş alanı kontrol edin. İndirme kesilirse tekrar başlatabilirsiniz.
+• İmza, sürüm veya dosya özeti uyuşmazsa kurulum durur. Yeni EXE
+  açılış testini geçemezse önceki EXE geri yüklenir.
+• Kaynak koduyla çalışıyorsanız veya yayın imzalı güncelleme içermiyorsa
+  “Sürüm notları” üzerinden uygun paketi elle indirin.
+
+İmza
+Windows EXE, kendinden imzalı test sertifikası kullanır. Windows bu
+yayıncıya varsayılan olarak güvenmez. DigiCert zaman damgası imza zamanını
+doğrular. Uygulamanın güncelleme belgesini doğrulamak için kullandığı
+açık anahtar uygulamada kayıtlıdır. Ayrıntılar IMZA.txt dosyasındadır.
 
 Resmî depo
 https://github.com/Ahmethan-5032/WiFiPilot
@@ -49,6 +73,7 @@ Yol haritası
 v3.1 Wi-Fi 7 ve adaptör yetenek analizi + sürüm merkezi
 v3.2 Gelişmiş bağlantı performansı analizi (ön sürüm)
 v3.2.1 Windows arayüzü ve Wi-Fi animasyonları (ön sürüm)
+v3.2.2 Kullanıcı onaylı otomatik güncelleme (ön sürüm)
 v3.3 Akıllı frekans ve kanal önerileri
 v3.4 Uzun vadeli ağ performansı istatistikleri
 v3.5 Otomatik performans profili kalibrasyonu

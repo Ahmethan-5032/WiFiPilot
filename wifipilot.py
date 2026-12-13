@@ -1,4 +1,4 @@
-"""WiFiPilot 3.2.1 Preview - Windows public Wi-Fi selector. Python 3.10+, stdlib only."""
+"""WiFiPilot 3.2.2 Preview - Windows public Wi-Fi selector. Python 3.10+, stdlib only."""
 from __future__ import annotations
 import ctypes as C
 import csv
@@ -1524,6 +1524,15 @@ def main():
     if os.name!='nt': raise SystemExit('Windows 10/11 gereklidir.')
     from runtime_support import configure_logging, smoke_test, report_crash
     configure_logging(settings_path().parent)
+    if '--apply-update' in sys.argv:
+        if not getattr(sys, 'frozen', False) or sys.argv[1] != '--apply-update':
+            return 1
+        from update_install import apply_update
+        return apply_update(Path(sys.executable), settings_path().parent, sys.argv[2:])
+    if (getattr(sys, 'frozen', False) and len(sys.argv) == 3
+            and sys.argv[1] == '--cleanup-update'):
+        from update_install import cleanup
+        threading.Thread(target=cleanup, args=(Path(sys.executable), sys.argv[2]), daemon=True).start()
     if '--self-test' in sys.argv:
         return smoke_test()
     if '--check-system' in sys.argv:
@@ -1555,7 +1564,7 @@ def gui():
     pref_path=settings_path().with_name('preferences.json'); prefs=Preferences.load(pref_path)
     startup_launch='--startup' in sys.argv
     root=tk.Tk()
-    root.title('WiFiPilot | 3.2.1 Preview')
+    root.title('WiFiPilot | 3.2.2 Preview')
     root.geometry(f'{min(1320,root.winfo_screenwidth()-36)}x{min(850,root.winfo_screenheight()-84)}')
     root.minsize(980,660)
     from runtime_support import report_crash
@@ -1931,14 +1940,26 @@ def gui():
     ttk.Button(extrasbar,text='Güvenlik ve gizlilik',command=security_panel.open).pack(side='left',padx=3)
     mobile_panel=MobilePanel(root,tk,ttk,messagebox)
     ttk.Button(extrasbar,text='Mobil kontrol',command=mobile_panel.open).pack(side='left',padx=3)
-    from release_center import show_release_center
+    from release_center import ReleaseCenter
     from adapter_capabilities import show_capabilities
     extra_windows={}
     def open_extra(key, factory):
         window=extra_windows.get(key)
         if window is not None and window.winfo_exists(): window.lift(); return
         extra_windows[key]=factory()
-    ttk.Button(extrasbar,text='Sürüm merkezi',command=lambda:open_extra('release',lambda:show_release_center(root,tk,ttk,messagebox))).pack(side='left',padx=3)
+    def show_updates():
+        extra_windows['release'] = updater.open()
+    def notify_update(tag):
+        append('Yeni WiFiPilot sürümü hazır: ' + tag)
+        if hidden and tray_available:
+            tray.notify('WiFiPilot | Yeni sürüm', tag + ' hazır. Sürüm merkezinden yükleyebilirsiniz.')
+        elif not closing:
+            show_updates()
+    updater = ReleaseCenter(root, tk, ttk, messagebox, settings_path().parent,
+                            lambda: not (busy or testing.is_set() or closing or modal or hidden
+                                         or root.grab_current() is not None),
+                            lambda: close(), notify_update)
+    ttk.Button(extrasbar,text='Sürüm merkezi',command=show_updates).pack(side='left',padx=3)
     ttk.Button(extrasbar,text='Adaptör yetenekleri',command=lambda:open_extra('capabilities',lambda:show_capabilities(root,tk,ttk))).pack(side='left',padx=3)
     layout.arrange_tools()
     hide_btn=ttk.Button(titlebar,style='Flat.TButton',image=art.icon('tray'),compound='left',cursor='hand2',padding=(6,6),text='Tepsiye gizle',command=lambda:hide_to_tray(),state='disabled'); hide_btn.pack(side='right',padx=3)
@@ -1958,7 +1979,7 @@ def gui():
     resource_var=tk.StringVar(value='Kaynak ölçümü bekleniyor…')
     resource_state=(POLICIES[mode.get()].scan,0,None)
     resource_meter=ResourceMeter()
-    ttk.Label(layout.footer,text='WiFiPilot   /   3.2.1 Preview',style='Fine.TLabel').pack(side='right')
+    ttk.Label(layout.footer,text='WiFiPilot   /   3.2.2 Preview',style='Fine.TLabel').pack(side='right')
     ttk.Label(layout.footer,textvariable=resource_var,style='Fine.TLabel').pack(side='left')
     last_snapshot=None; snapshot_time=None
     ttk.Label(layout.activity,text='Olay günlüğü',style='Section.TLabel').pack(anchor='w',pady=(0,4))
@@ -2086,6 +2107,8 @@ def gui():
                     security_panel.update(c,security_panel.aps,confirmed,security_panel.error)
         except queue.Empty: pass
         if closing and not worker.is_alive(): finish(); return
+        if not closing:
+            updater.tick()
         if tray_available and not tray.is_alive():
             tray_available=False; hide_btn.configure(state='disabled')
             if hidden: restore()
@@ -2150,12 +2173,15 @@ def gui():
         if app_panel is not None and app_panel.exists(): app_panel.close()
         mobile_panel.close(); closing=True; controls(True); hide_btn.configure(state='disabled'); live_enabled.clear(); cancel.set(); stop.set(); append('Kapatılıyor; devam eden işlem sonlandırılıyor…')
         sync_tray()
+        return True
     def window_close():
         if tray_available and tray.ready.is_set(): hide_to_tray()
         else: close()
     poll.next_performance = 0
+    root.after(2200, lambda: None if closing else updater.start())
     root.protocol('WM_DELETE_WINDOW',window_close); tray.start(); root.after(0,poll)
     try: root.mainloop()
     finally: display.stop(); stop.set(); cancel.set(); mobile_panel.close(); usage_panel.shutdown(); tray.close()
+    updater.launch()
 
 if __name__=='__main__': raise SystemExit(main())

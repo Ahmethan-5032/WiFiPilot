@@ -1,6 +1,6 @@
-WiFiPilot 3.2.1 Preview | Windows 10/11
+WiFiPilot 3.2.2 Preview | Windows 10/11
 
-3.2.1 — Windows x64 paketini kullanma
+3.2.2 — Windows x64 paketini kullanma
 
 Hazır Windows ZIP dosyasını bir klasöre çıkarıp WiFiPilot.exe dosyasını
 açın. Python kurulumu gerekmez. Windows curl.exe ve etkin bir Wi-Fi
@@ -13,10 +13,19 @@ bakın. GitHub'ın kaynak arşivini kullanıyorsanız Python 3.10 veya üzeri
 ve Tkinter gerekir.
 
 13 Aralık 2026 — Windows 11 x64
-615 otomatik test geçti. Temiz derleme, çevrimdışı açılış, arayüz
+650 otomatik test geçti. Temiz derleme, çevrimdışı açılış, arayüz
 bileşenleri ve yerel adaptör kontrolü başarılı oldu. Windows 10, canlı
 tarama, konum izni, ağ geçişi ve gerçek hız ölçümü bu testlere dahil
 edilmedi. Test listesi TEST_SONUCLARI.txt dosyasındadır.
+
+3.2.2 — Otomatik güncelleme
+
+Uygulama açıldığında GitHub’daki sürümleri bir kez kontrol eder. Bu
+kontrol varsayılan olarak açıktır. Tanılama ve araçlar → Sürüm merkezi
+bölümünden kapatabilir, elle kontrol edebilir ve son 30 işlemi görebilirsiniz.
+Yeni bir sürüm varsa kurulum için “İndir ve kur” düğmesine basıp onay verin.
+Kurulumda uygulama yeniden başlar. Ayarlar ve ölçüm geçmişi korunur.
+Ayrıntılı adımlar ve hata durumları SURUM_MERKEZI.txt dosyasındadır.
 
 3.2.1 — Hareketli Wi-Fi arayüzü
 

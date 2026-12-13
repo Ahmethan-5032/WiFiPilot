@@ -1,4 +1,19 @@
-WiFiPilot 3.2 Preview | Windows 10/11
+WiFiPilot 3.2.1 Preview | Windows 10/11
+
+3.2.1 — Hareketli Wi-Fi arayüzü
+
+Üst çubuktaki Animasyon anahtarı, sinyal ışıklarını, sekme geçişlerini,
+kartlardaki değerlerin ve grafiklerin hareketini açar veya kapatır. Seçiminiz
+sonraki açılışta korunur. Ana ekran gizliyken başlık animasyonu durur.
+Animasyonlar yeni ağ ölçümü başlatmaz. Sinyal tarama sırasında hareketli bir
+simgeyle gösterilir. Tarama bittikten sonra simge sinyal seviyesine döner.
+
+Ctrl+1   Ağlar
+Ctrl+2   Tanılama ve araçlar
+Ctrl+3   Olay günlüğü
+
+Kaynak koduyla çalıştırıyorsanız ui klasörünü wifipilot.py ile aynı dizinde
+tutun. Tek dosyalık EXE bu görselleri içerir.
 
 3.2 — Bağlantı performansı
 

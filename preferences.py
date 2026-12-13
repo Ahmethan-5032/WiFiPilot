@@ -21,6 +21,7 @@ class Preferences:
     custom_weights: tuple[int, ...] = DEFAULT_WEIGHTS
     adaptive_scan: bool = True
     battery_saver: bool = True
+    animations: bool = True
 
     @classmethod
     def load(cls, path):

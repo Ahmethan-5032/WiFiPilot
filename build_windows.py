@@ -8,7 +8,7 @@ import sys
 import tempfile
 import venv
 
-VERSION = '3.2.0-preview'
+VERSION = '3.2.1-preview'
 ROOT = Path(__file__).resolve().parent
 
 
@@ -85,7 +85,8 @@ def main():
         run([python,'-m','pip','install','-r',ROOT/'requirements-build.txt'])
         run([python,'-m','unittest','discover','-v'],cwd=ROOT)
         run([python,ROOT/'freeze_windows.py','--noconfirm','--clean','--onefile','--windowed',
-            '--name','WiFiPilot','--version-file',ROOT/'version_info.txt','--noupx',
+            '--name','WiFiPilot','--icon',ROOT/'ui'/'wifipilot.ico',
+            '--add-data',str(ROOT/'ui')+';ui','--version-file',ROOT/'version_info.txt','--noupx',
             '--distpath',work/'dist','--workpath',work/'work','--specpath',work/'spec',ROOT/'wifipilot.py'],cwd=ROOT)
         exe=work/'dist'/'WiFiPilot.exe'
         run([exe,'--self-test'],timeout=120)

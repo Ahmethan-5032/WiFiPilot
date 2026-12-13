@@ -11,7 +11,7 @@ def check_system(directory, smoke=smoke_test, adapter_factory=None):
     if adapter_factory is None:
         from wifipilot import WLAN
         adapter_factory=WLAN
-    rows=['WiFiPilot 3.2 Preview | Yerel sistem kontrolü',
+    rows=['WiFiPilot 3.2.1 Preview | Yerel sistem kontrolü',
           datetime.datetime.now().isoformat(timespec='seconds'),
           'Sistem: '+platform.system()+' '+platform.release(),
           'Python çalışma zamanı: '+platform.python_version(),

@@ -1,4 +1,4 @@
-"""WiFiPilot 3.2 Preview - Windows public Wi-Fi selector. Python 3.10+, stdlib only."""
+"""WiFiPilot 3.2.1 Preview - Windows public Wi-Fi selector. Python 3.10+, stdlib only."""
 from __future__ import annotations
 import ctypes as C
 import csv
@@ -769,6 +769,13 @@ class Worker(threading.Thread):
             if changed: self.emit(kind,value)
         self.emit('ap_snapshot',(list(self.aps),dict(self.ap_results),current,self.ap_error,{n.raw for n in self.networks}))
     def scan(self):
+        self.emit('scanning',True)
+        try:
+            self._collect_networks()
+        finally:
+            self.emit('scanning',False)
+
+    def _collect_networks(self):
         # Never reuse a previous candidate inventory after a failed scan.
         self.networks=[]; self.aps=[]; self.ranks={}
         try:
@@ -1547,26 +1554,33 @@ def gui():
     from security_center import Familiar
     pref_path=settings_path().with_name('preferences.json'); prefs=Preferences.load(pref_path)
     startup_launch='--startup' in sys.argv
-    root=tk.Tk(); root.title('WiFiPilot | 3.2 Preview'); root.geometry('1320x820'); root.minsize(980,720)
+    root=tk.Tk()
+    root.title('WiFiPilot | 3.2.1 Preview')
+    root.geometry(f'{min(1320,root.winfo_screenwidth()-36)}x{min(850,root.winfo_screenheight()-84)}')
+    root.minsize(980,660)
     from runtime_support import report_crash
     root.report_callback_exception = lambda kind, exc, tb: report_crash(exc, tb)
     style=configure_theme(root,ttk)
-    layout=DashboardLayout(root,ttk); box=layout.header
-    titlebar=ttk.Frame(box); titlebar.pack(fill='x')
-    ttk.Label(titlebar,text='WiFiPilot',style='Title.TLabel').pack(side='left')
-    ttk.Label(titlebar,text='3.2 PREVIEW  /  NETWORK OPTIMIZER',style='Muted.TLabel').pack(side='right')
-    ttk.Label(box,text='Açık Wi-Fi keşfi / gerçek hız karşılaştırması / otomatik seçim',style='Muted.TLabel').pack(anchor='w',pady=(0,8))
-    adapter=tk.StringVar(value='Adaptör hazırlanıyor…'); current=tk.StringVar(value='Bağlantı: —')
-    ttk.Label(box,textvariable=adapter).pack(anchor='w'); ttk.Label(box,textvariable=current,font=('Segoe UI',11,'bold')).pack(anchor='w',pady=(4,10))
-    cards=ttk.Frame(box); cards.pack(fill='x',pady=(0,10))
-    card_vars=[]
-    for i,title in enumerate(('SİNYAL','FİZİKSEL LİNK','SON HIZ TESTİ','SON HTTPS ÖLÇÜMÜ')):
-        card=ttk.Frame(cards,style='Card.TFrame',padding=(12,8)); card.grid(row=0,column=i,sticky='ew',padx=(0,6) if i<3 else 0)
-        cards.columnconfigure(i,weight=1,uniform='card')
-        var=tk.StringVar(value='—'); card_vars.append(var)
-        ttk.Label(card,text=title,style='CardTitle.TLabel').pack(anchor='w')
-        ttk.Label(card,textvariable=var,style='CardValue.TLabel').pack(anchor='w')
-    toolbar=ttk.Frame(layout.networks); toolbar.pack(fill='x',pady=(0,8))
+    from signal_display import SignalDisplay
+    layout=DashboardLayout(root,ttk)
+    display=SignalDisplay(root, layout, prefs.animations, lambda: persist())
+    art=root.pilot_art
+    titlebar=display.actions
+    adapter=tk.StringVar(value='Adaptör hazırlanıyor…')
+    current=tk.StringVar(value='Bağlantı: —')
+    toolbar=ttk.Frame(layout.networks)
+    toolbar.pack(fill='x', pady=(3,9))
+    ttk.Label(toolbar,text='Yakındaki ağlar',style='Section.TLabel').pack(side='left')
+    def network_help():
+        messagebox.showinfo('Ağ ölçümleri',
+            'Yalnızca parolasız ağlar listelenir. Kullanma izniniz olan ağları onaylayın. '
+            'Giriş ekranları atlanmaz.\n\nAday puanı test sırasını belirler. Son seçim gerçek internet '
+            'ölçümüne ve çalışma moduna dayanır.\n\nHata oranı HTTPS isteklerini gösterir. '
+            'Paket kaybını ölçmez. Bağlantı hızı, adaptörün fiziksel alım hızıdır.',parent=root)
+    ttk.Button(toolbar,image=art.icon('info'),style='Flat.TButton',command=network_help,
+               cursor='hand2',padding=4,takefocus=True).pack(side='left',padx=(3,9))
+    view=NetworkView(layout.networks,tk,ttk)
+    tree=view.tree
     commands=queue.Queue(); events=queue.Queue(); stop=threading.Event(); cancel=threading.Event(); testing=threading.Event(); live_enabled=threading.Event(); approved=load_approved(); auto=tk.BooleanVar(value=prefs.initial_auto(approved)); busy=False; failed=False; closing=False
     tray=Tray(events); hidden=False; tray_available=False; last_tray_state=None; modal=False
     def enqueue(k,v=None): commands.put((k,v))
@@ -1580,11 +1594,11 @@ def gui():
             if not confirmed:
                 auto.set(False); return
         enqueue('auto',auto.get()); persist()
-    scan_btn=ttk.Button(toolbar,text='Şimdi tara',style='Primary.TButton',command=lambda:enqueue('scan')); scan_btn.pack(side='left',padx=(0,5))
+    scan_btn=ttk.Button(toolbar,cursor='hand2',image=art.icon('scan',2),compound='left',text='Şimdi tara',style='Primary.TButton',command=lambda:enqueue('scan')); scan_btn.pack(side='right',padx=(0,5))
     def ask_compare():
         if not approved: messagebox.showinfo('Onay gerekli','Önce kullanma iznin olan açık ağları onayla.'); return
         if messagebox.askyesno('Karşılaştır','Onaylı ağlar sırayla denenir; bağlantı kesilebilir ve iki sunucu denenir; ağ başına yaklaşık 20–21 MB tüketilir (24 MB bütçe ayrılır). Başlatılsın mı?'): enqueue('compare')
-    compare_btn=ttk.Button(toolbar,text='Ağları karşılaştır',command=ask_compare); compare_btn.pack(side='left',padx=5)
+    compare_btn=ttk.Button(toolbar,cursor='hand2',image=art.icon('compare',6),compound='left',text='Ağları karşılaştır',command=ask_compare); compare_btn.pack(side='right',padx=5)
     def modify_approval(add):
         selection=tree.selection()
         if not selection: return
@@ -1598,11 +1612,11 @@ def gui():
         except OSError as e: messagebox.showwarning('Kaydedilemedi',str(e))
         enqueue('approved',set(approved))
         if not approved and auto.get(): auto.set(False); enqueue('auto',False); persist()
-    approve_btn=ttk.Button(toolbar,text='Seçili ağı onayla',command=lambda:modify_approval(True)); approve_btn.pack(side='left',padx=5)
-    revoke_btn=ttk.Button(toolbar,text='Onayı kaldır',command=lambda:modify_approval(False)); revoke_btn.pack(side='left',padx=5)
-    auto_btn=ttk.Checkbutton(layout.actions,text='Otomatik geçiş',variable=auto,command=change_auto); auto_btn.pack(side='right')
+    approve_btn=ttk.Button(view.bar,cursor='hand2',image=art.icon('check',3),compound='left',text='Seçili ağı onayla',command=lambda:modify_approval(True)); approve_btn.pack(side='right',padx=5)
+    revoke_btn=ttk.Button(view.bar,cursor='hand2',image=art.icon('remove',0),compound='left',text='Onayı kaldır',command=lambda:modify_approval(False)); revoke_btn.pack(side='right',padx=5)
+    auto_btn=ttk.Checkbutton(layout.actions,style='Switch.TCheckbutton',cursor='hand2',text='Otomatik geçiş',variable=auto,command=change_auto); auto_btn.pack(side='right')
     options=layout.actions
-    ttk.Label(options,text='Çalışma modu:').pack(side='left')
+    ttk.Label(options,text='Çalışma modu',style='Muted.TLabel').pack(side='left')
     mode=tk.StringVar(value=prefs.mode)
     custom_weights=prefs.custom_weights
     manual_mode=prefs.mode; profile_epoch=0; profile_auto=tk.BooleanVar(value=False)
@@ -1622,7 +1636,7 @@ def gui():
         enqueue('profile_auto',(profile_auto.get(),manual_mode,custom_weights,profile_epoch))
     combo=ttk.Combobox(options,textvariable=mode,values=list(POLICIES),state='readonly',width=14); combo.pack(side='left',padx=6)
     combo.bind('<<ComboboxSelected>>',lambda e:choose_manual(mode.get()))
-    current_btn=ttk.Button(toolbar,text='Mevcut ağı ölç',command=lambda:enqueue('current')); current_btn.pack(side='left',padx=3)
+    current_btn=ttk.Button(toolbar,cursor='hand2',image=art.icon('speed',1),compound='left',text='Mevcut ağı ölç',command=lambda:enqueue('current')); current_btn.pack(side='right',padx=3)
     ttk.Label(layout.tools,text='Bağlantı ölçümleri',style='Section.TLabel').pack(anchor='w',pady=(0,6))
     toolsbar_placeholder=ttk.Frame(layout.tools); toolsbar_placeholder.pack(fill='x',pady=(0,6))
     def ask_diagnostic():
@@ -1630,14 +1644,14 @@ def gui():
         if choice is not None: enqueue('diagnostic',choice)
     diagnostic_btn=ttk.Button(toolsbar_placeholder,text='Ağ tanılama',command=ask_diagnostic); diagnostic_btn.pack(side='left',padx=3)
     paused=tk.BooleanVar(value=False)
-    pause_btn=ttk.Checkbutton(options,text='30 dk duraklat',variable=paused,command=lambda:enqueue('pause',1800 if paused.get() else 0)); pause_btn.pack(side='left',padx=6)
+    pause_btn=ttk.Checkbutton(options,style='Switch.TCheckbutton',cursor='hand2',text='30 dk duraklat',variable=paused,command=lambda:enqueue('pause',1800 if paused.get() else 0)); pause_btn.pack(side='left',padx=6)
     def open_history():
         try:
             if not history_path().exists(): messagebox.showinfo('Geçmiş','Henüz ölçüm kaydı yok.'); return
             os.startfile(str(history_path()))
         except OSError as e: messagebox.showerror('Geçmiş',str(e))
     toolsbar=toolsbar_placeholder
-    ttk.Separator(layout.tools).pack(fill='x',pady=(0,10))
+    ttk.Frame(layout.tools,height=7).pack(fill='x')
     ttk.Label(layout.tools,text='Analiz ve yönetim',style='Section.TLabel').pack(anchor='w',pady=(0,6))
     analysisbar=ttk.Frame(layout.tools); analysisbar.pack(fill='x',pady=(0,6))
     ttk.Label(layout.tools,text='Uygulama tercihleri',style='Section.TLabel').pack(anchor='w',pady=(0,6))
@@ -1766,7 +1780,7 @@ def gui():
             if live_window is not None: live_window.generation=live_generation; live_window.probes.clear()
         def close_live():
             live_enabled.clear(); toggle_probes(False)
-        live_window=Dashboard(root,tk,ttk,messagebox,chart_segments,probe_stats,label,mac_text,toggle_probes,close_live)
+        live_window=Dashboard(root,tk,ttk,messagebox,chart_segments,probe_stats,label,mac_text,toggle_probes,close_live,display.motion.get)
         live_window.generation=live_generation
         live_enabled.set()
     ttk.Button(analysisbar,text='Canlı grafikler',command=show_live).pack(side='left',padx=3)
@@ -1776,9 +1790,9 @@ def gui():
     recovery=tk.BooleanVar(value=prefs.recovery)
     adaptive_scan=tk.BooleanVar(value=prefs.adaptive_scan); battery_saver=tk.BooleanVar(value=prefs.battery_saver)
     def persist():
-        try: Preferences(manual_mode,notify_switch.get(),remember_auto.get(),auto.get(),start_hidden.get(),recovery.get(),custom_weights,adaptive_scan.get(),battery_saver.get()).save(pref_path)
+        try: Preferences(manual_mode,notify_switch.get(),remember_auto.get(),auto.get(),start_hidden.get(),recovery.get(),custom_weights,adaptive_scan.get(),battery_saver.get(),animations=display.motion.get()).save(pref_path)
         except OSError as e: messagebox.showwarning('Tercihler kaydedilemedi',str(e),parent=root)
-    ttk.Checkbutton(settingsbar,text='Geçiş bildirimi',variable=notify_switch,command=persist).pack(side='left',padx=3)
+    ttk.Checkbutton(settingsbar,style='Switch.TCheckbutton',text='Geçiş bildirimi',variable=notify_switch,command=persist).pack(side='left',padx=3)
     def show_settings():
         nonlocal custom_weights
         win=tk.Toplevel(root); win.title('WiFiPilot | Tercihler'); win.transient(root); win.grab_set()
@@ -1837,7 +1851,7 @@ def gui():
         app_panel=ApplicationPanel(root,tk,ttk,messagebox,settings_path().with_name('application-rules.txt'),apply_profile,lambda:not (busy or closing or failed or testing.is_set()))
     ttk.Button(settingsbar,text='Uygulama zekâsı',command=show_apps).pack(side='left',padx=3)
     profile_row=ttk.Frame(layout.tools); profile_row.pack(fill='x',pady=(0,8))
-    profile_btn=ttk.Checkbutton(profile_row,text='Bu oturumda otomatik profil',variable=profile_auto,command=toggle_profile_auto); profile_btn.pack(side='left')
+    profile_btn=ttk.Checkbutton(profile_row,style='Switch.TCheckbutton',text='Bu oturumda otomatik profil',variable=profile_auto,command=toggle_profile_auto); profile_btn.pack(side='left')
     ttk.Label(profile_row,textvariable=profile_status).pack(side='left',padx=8)
     adapter_window=None; adapter_tree=None; adapter_rows=[]; adapter_buttons=[]; adapter_trial_status=tk.StringVar(value='Alternatif test henüz yapılmadı.')
     def render_adapters():
@@ -1926,30 +1940,37 @@ def gui():
         extra_windows[key]=factory()
     ttk.Button(extrasbar,text='Sürüm merkezi',command=lambda:open_extra('release',lambda:show_release_center(root,tk,ttk,messagebox))).pack(side='left',padx=3)
     ttk.Button(extrasbar,text='Adaptör yetenekleri',command=lambda:open_extra('capabilities',lambda:show_capabilities(root,tk,ttk))).pack(side='left',padx=3)
-    hide_btn=ttk.Button(titlebar,text='Tepsiye gizle',command=lambda:hide_to_tray(),state='disabled'); hide_btn.pack(side='right',padx=3)
-    ttk.Button(titlebar,text='Çıkış',command=lambda:close()).pack(side='right',padx=3)
-    cancel_btn=ttk.Button(options,text='Testi iptal et',command=cancel.set,state='disabled'); cancel_btn.pack(side='right')
+    layout.arrange_tools()
+    hide_btn=ttk.Button(titlebar,style='Flat.TButton',image=art.icon('tray'),compound='left',cursor='hand2',padding=(6,6),text='Tepsiye gizle',command=lambda:hide_to_tray(),state='disabled'); hide_btn.pack(side='right',padx=3)
+    ttk.Button(titlebar,style='Flat.TButton',image=art.icon('exit'),compound='left',cursor='hand2',padding=(6,6),text='Çıkış',command=lambda:close()).pack(side='right',padx=3)
+    cancel_btn=ttk.Button(options,text='Testi iptal et',command=cancel.set,state='disabled'); cancel_btn.pack(side='right',padx=(0,12))
     metrics=tk.StringVar(value='Test bütçesi: — | Son trafik kontrolü: —')
     budget_text='—'; traffic_text='—'
-    budget_bar=ttk.Frame(layout.footer); budget_bar.pack(fill='x',pady=(0,6))
-    ttk.Label(budget_bar,textvariable=metrics).pack(side='left')
-    budget_gauge=ttk.Progressbar(budget_bar,maximum=100,length=150); budget_gauge.pack(side='right')
-    resource_var=tk.StringVar(value='Kaynak ölçümü bekleniyor…'); resource_state=(POLICIES[mode.get()].scan,0,None)
-    resource_meter=ResourceMeter()
-    ttk.Label(layout.footer,textvariable=resource_var,style='Muted.TLabel').pack(anchor='w',pady=(0,4))
+    tk.Frame(layout.footer,height=1,bg='#20304a').pack(fill='x',pady=(0,8))
+    budget_bar=ttk.Frame(layout.footer)
+    budget_bar.pack(fill='x',pady=(0,4))
     status_var=tk.StringVar(value='Adaptör hazırlanıyor…')
-    status_label=ttk.Label(layout.footer,textvariable=status_var,style='Status.TLabel'); status_label.pack(anchor='w')
-    view=NetworkView(layout.networks,tk,ttk); tree=view.tree
+    status_label=ttk.Label(budget_bar,textvariable=status_var,style='Status.TLabel')
+    status_label.pack(side='left')
+    budget_gauge=ttk.Progressbar(budget_bar,maximum=100,length=112)
+    budget_gauge.pack(side='right',padx=(12,0))
+    ttk.Label(budget_bar,textvariable=metrics,style='Fine.TLabel').pack(side='right')
+    resource_var=tk.StringVar(value='Kaynak ölçümü bekleniyor…')
+    resource_state=(POLICIES[mode.get()].scan,0,None)
+    resource_meter=ResourceMeter()
+    ttk.Label(layout.footer,text='WiFiPilot   /   3.2.1 Preview',style='Fine.TLabel').pack(side='right')
+    ttk.Label(layout.footer,textvariable=resource_var,style='Fine.TLabel').pack(side='left')
     last_snapshot=None; snapshot_time=None
-    ttk.Label(layout.networks,text='Yalnızca parolasız ağlar listelenir. Onaylı ağlarda test yapılır; giriş ekranları atlanmaz.').pack(anchor='w',pady=(8,3))
-    ttk.Label(layout.networks,text='RF önceliği yalnızca test sırasını belirler; son seçim gerçek internet ölçümüne dayanır.').pack(anchor='w')
-    ttk.Label(layout.networks,text='İnternet puanı çalışma moduna göre değişir. Hata oranı HTTPS isteklerine aittir, paket kaybı değildir.').pack(anchor='w')
-    ttk.Label(layout.activity,text='Son 600 satıra kadar yerel çalışma olayları',style='Section.TLabel').pack(anchor='w',pady=(0,6))
+    ttk.Label(layout.activity,text='Olay günlüğü',style='Section.TLabel').pack(anchor='w',pady=(0,4))
+    ttk.Label(layout.activity,text='En son 600 yerel olay',style='Muted.TLabel').pack(anchor='w',pady=(0,12))
     log_frame=ttk.Frame(layout.activity); log_frame.pack(fill='both',expand=True)
-    log=tk.Text(log_frame,height=5,bg='#192534',fg='#cbd5e1',font=('Consolas',10),relief='flat',state='disabled',wrap='word'); log.pack(side='left',fill='both',expand=True)
+    log=tk.Text(log_frame,height=5,bg='#111e33',fg='#cbd5e1',font=('Consolas',-14),
+                padx=15,pady=10,spacing3=5,relief='flat',state='disabled',wrap='word')
+    log.pack(side='left',fill='both',expand=True)
+    log.tag_configure('stamp',foreground='#67d5fc')
     log_scroll=ttk.Scrollbar(log_frame,orient='vertical',command=log.yview); log_scroll.pack(side='right',fill='y'); log.configure(yscrollcommand=log_scroll.set)
     def append(s):
-        log.configure(state='normal'); log.insert('end',time.strftime('%H:%M:%S')+'  '+s+'\n'); log.see('end')
+        log.configure(state='normal'); log.insert('end',time.strftime('%H:%M:%S')+'   ','stamp'); log.insert('end',s+'\n'); log.see('end')
         if int(log.index('end-1c').split('.')[0])>600: log.delete('1.0','101.0')
         log.configure(state='disabled')
     worker=Worker(commands,events,stop,cancel,testing)
@@ -1958,6 +1979,7 @@ def gui():
     worker.adaptive_scan=adaptive_scan.get(); worker.battery_saver=battery_saver.get(); worker.start()
     def controls(disabled):
         for widget in (scan_btn,compare_btn,approve_btn,revoke_btn,auto_btn,current_btn,diagnostic_btn,ping_btn,load_btn,pause_btn,settings_btn,adapter_btn,repair_btn,profile_btn): widget.configure(state='disabled' if disabled else 'normal')
+        if display.scanning: scan_btn.configure(state='disabled')
         for widget in adapter_buttons+repair_buttons:
             if widget.winfo_exists(): widget.configure(state='disabled' if disabled else 'normal')
         combo.configure(state='disabled' if disabled else 'readonly')
@@ -1999,7 +2021,7 @@ def gui():
         if tray_available and state!=last_tray_state:
             tray.update(state[0],auto=state[1],paused=state[2],busy=state[3],failed=state[4],closing=state[5]); last_tray_state=state
     def finish():
-        tray.close(); tray.join(timeout=1); root.destroy()
+        tray.close(); tray.join(timeout=1); display.stop(); root.destroy()
     def poll():
         nonlocal busy,failed,budget_text,traffic_text,ap_data,live_sampler,learning_rows,tray_available,last_tray_state,last_snapshot,predictions,adapter_rows,latest_health,resource_state,snapshot_time
         try:
@@ -2025,7 +2047,12 @@ def gui():
                 elif kind=='traffic':
                     traffic_text='ölçülemedi' if value is None else f'↓ {value[0]:.2f} / ↑ {value[1]:.2f} Mbps'; metrics.set('Test bütçesi: '+budget_text+' | Son trafik kontrolü: '+traffic_text)
                 elif kind=='resources': resource_state=value
-                elif kind=='adapter': adapter.set('Adaptör: '+value)
+                elif kind=='adapter': adapter.set(value)
+                elif kind=='scanning':
+                    display.scanning=value
+                    scan_btn.configure(state='disabled' if value or busy or closing or failed else 'normal')
+                    view.scan_state(value)
+
                 elif kind=='adapter_rows': adapter_rows=value; render_adapters()
                 elif kind=='adapter_trial_status': adapter_trial_status.set(value)
                 elif kind=='adapter_guid':
@@ -2080,7 +2107,10 @@ def gui():
                 poll.next_render=now+1
                 rows=rows_from_snapshot(last_snapshot,score_mode(mode.get(),custom_weights),now,POLICIES[mode.get()].compare*2,label,mode_score)
                 view.update(rows)
-                for var,value in zip(card_vars,metric_values(rows,last_snapshot[2])): var.set(value)
+                display.set_link(last_snapshot[2],rows)
+        link = last_snapshot[2] if last_snapshot else None
+        display.state(link, label(link.raw) if link else '', mac_text(link.bssid) if link else '',
+                      adapter.get(), last_snapshot is not None, busy, failed, resource_state[2])
         status_var.set('Başlatılamadı' if failed else 'Kapatılıyor…' if closing else 'Ölçüm sürüyor' if busy else 'Otomatik geçiş duraklatıldı' if paused.get() else 'Otomatik seçim açık' if auto.get() else 'İzleme / manuel seçim')
         status_label.configure(style=status_style(failed,closing,busy,paused.get()))
         if mobile_panel.server is not None:
@@ -2124,8 +2154,8 @@ def gui():
         if tray_available and tray.ready.is_set(): hide_to_tray()
         else: close()
     poll.next_performance = 0
-    root.protocol('WM_DELETE_WINDOW',window_close); tray.start(); root.after(200,poll)
+    root.protocol('WM_DELETE_WINDOW',window_close); tray.start(); root.after(0,poll)
     try: root.mainloop()
-    finally: stop.set(); cancel.set(); mobile_panel.close(); usage_panel.shutdown(); tray.close()
+    finally: display.stop(); stop.set(); cancel.set(); mobile_panel.close(); usage_panel.shutdown(); tray.close()
 
 if __name__=='__main__': raise SystemExit(main())

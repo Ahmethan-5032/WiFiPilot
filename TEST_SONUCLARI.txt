@@ -139,6 +139,20 @@ test_worker_success (test_bufferbloat.BufferbloatTests.test_worker_success) ... 
 test_worker_unapproved (test_bufferbloat.BufferbloatTests.test_worker_unapproved) ... ok
 test_wrong_ip (test_bufferbloat.BufferbloatTests.test_wrong_ip) ... ok
 test_zero_time (test_bufferbloat.BufferbloatTests.test_zero_time) ... ok
+test_bounds (test_connection_performance.HistoryTests.test_bounds) ... ok
+test_expiry_and_invalid_rounds (test_connection_performance.HistoryTests.test_expiry_and_invalid_rounds) ... ok
+test_only_approved_open_current_ap (test_connection_performance.HistoryTests.test_only_approved_open_current_ap) ... ok
+test_revoke_reapprove (test_connection_performance.HistoryTests.test_revoke_reapprove) ... ok
+test_cancel_and_roam_discarded (test_connection_performance.MeasurementTests.test_cancel_and_roam_discarded) ... ok
+test_failed_probes_require_stable_ip (test_connection_performance.MeasurementTests.test_failed_probes_require_stable_ip) ... ok
+test_full_uses_existing_requests (test_connection_performance.MeasurementTests.test_full_uses_existing_requests) ... ok
+test_reused_speed_not_counted (test_connection_performance.MeasurementTests.test_reused_speed_not_counted) ... ok
+test_render_clear_and_reopen (test_connection_performance.PanelTests.test_render_clear_and_reopen) ... ok
+test_no_response_not_zero_latency (test_connection_performance.SummaryTests.test_no_response_not_zero_latency) ... ok
+test_p95_nearest_rank (test_connection_performance.SummaryTests.test_p95_nearest_rank) ... ok
+test_partial_errors_and_jitter (test_connection_performance.SummaryTests.test_partial_errors_and_jitter) ... ok
+test_six_round_trend (test_connection_performance.SummaryTests.test_six_round_trend) ... ok
+test_speed_only_compares_shared_servers (test_connection_performance.SummaryTests.test_speed_only_compares_shared_servers) ... ok
 test_all_modes (test_connection_profiles.ProfileTests.test_all_modes) ... ok
 test_bad_weights_fallback (test_connection_profiles.ProfileTests.test_bad_weights_fallback) ... ok
 test_budget (test_connection_profiles.ProfileTests.test_budget) ... ok
@@ -226,6 +240,7 @@ test_large_body (test_mobile_control.HTTPTests.test_large_body) ... ok
 test_loopback (test_mobile_control.HTTPTests.test_loopback) ... ok
 test_no_url_token (test_mobile_control.HTTPTests.test_no_url_token) ... ok
 test_read_only_api (test_mobile_control.HTTPTests.test_read_only_api) ... ok
+test_repeated_rejections_leave_queue_empty (test_mobile_control.HTTPTests.test_repeated_rejections_leave_queue_empty) ... ok
 test_static (test_mobile_control.HTTPTests.test_static) ... ok
 test_status_authenticated (test_mobile_control.HTTPTests.test_status_authenticated) ... ok
 test_status_unauth (test_mobile_control.HTTPTests.test_status_unauth) ... ok
@@ -590,6 +605,6 @@ test_traffic (test_wifipilot.UpgradeTests.test_traffic) ... ok
 test_unstable (test_wifipilot.UpgradeTests.test_unstable) ... ok
 
 ----------------------------------------------------------------------
-Ran 590 tests in 6.734s
+Ran 605 tests in 5.030s
 
 OK

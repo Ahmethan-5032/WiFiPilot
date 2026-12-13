@@ -1,4 +1,4 @@
-"""WiFiPilot 3.1 Preview - Windows public Wi-Fi selector. Python 3.10+, stdlib only."""
+"""WiFiPilot 3.2 Preview - Windows public Wi-Fi selector. Python 3.10+, stdlib only."""
 from __future__ import annotations
 import ctypes as C
 import csv
@@ -30,6 +30,7 @@ from access_point_intelligence import BssidList, candidates as ap_candidates, re
 from autonomous_profiles import ProfileEngine, INTERVAL as PROFILE_INTERVAL
 from application_intelligence import load_rules, parse_rules, process_names
 from connection_profiles import Policy, POLICIES, DEFAULT_WEIGHTS, METRICS, CUSTOM, weights_for, score_mode, validate_weights
+from connection_performance import Round
 from performance import ScanPacer, SnapshotCache, ResourceMeter, on_battery, prune_recent
 from preferences import Preferences, InstanceLock, startup_value, set_startup, recovery_delay
 
@@ -220,6 +221,8 @@ class Result:
     timestamp: float = dataclasses.field(default_factory=time.monotonic)
     bssid: bytes = b''
     server_samples: tuple[tuple[str, float], ...] = ()
+    # Cached display speeds may be reused later, but never enter a fresh round.
+    performance_round: Round | None = None
 
     @property
     def online(self):
@@ -536,22 +539,31 @@ def measure(wlan, raw, signal, stop, full=True):
     def same_ap():
         c=wlan.current()
         return bool(c and c.raw==raw and c.is_open and c.bssid==start.bssid)
-    times = []
+    probes = []
     attempts = 3
     for _ in range(attempts):
         if stop.is_set(): break
         x = curl_sample(ip, HEALTH_URL)
         if not same_ap(): return Result(signal,None,None,1,None,'Test sırasında erişim noktası değişti')
-        if x is not None: times.append(x)
+        probes.append(x)
         stop.wait(.2)
     current = wlan.current()
     if not current or current.raw != raw or not current.is_open or current.bssid != start.bssid:
         return Result(signal,None,None,1,None,'Bağlantı değişti')
+    times = [x for x in probes if x is not None]
     if not times:
         if stop.is_set(): return Result(current.signal,None,None,1,None,'İptal edildi')
         http=probe(ip,PORTAL_URL,run_cmd)
         if not same_ap(): return Result(signal,None,None,1,None,'Test sırasında erişim noktası değişti')
-        return Result(current.signal,None,None,1,None,portal_state(False,http),bssid=start.bssid)
+        sample = None
+        if not stop.is_set() and len(probes) == attempts:
+            try:
+                if wlan.ipv4() == ip and same_ap():
+                    sample = Round(time.monotonic(), tuple(probes))
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        return Result(current.signal,None,None,1,None,portal_state(False,http),
+                      bssid=start.bssid, performance_round=sample)
     speeds = ()
     if full:
         speeds, interrupted = collect(lambda url:curl_sample(ip,url,True),stop,same_ap)
@@ -568,7 +580,8 @@ def measure(wlan, raw, signal, stop, full=True):
     return Result(current.signal,statistics.median(times),
                   statistics.mean(abs(b-a) for a,b in zip(times,times[1:])) if len(times)>1 else None,
                   1-len(times)/attempts,aggregate(speeds),
-                  describe(speeds) if full else 'Çevrimiçi', bssid=start.bssid,server_samples=speeds)
+                  describe(speeds) if full else 'Çevrimiçi', bssid=start.bssid,server_samples=speeds,
+                  performance_round=Round(time.monotonic(), tuple(probes), speeds))
 
 
 
@@ -809,6 +822,8 @@ class Worker(threading.Thread):
             self.log(str(e)); return False
     def save_result(self, raw, r):
         self.results[raw]=r
+        if r.performance_round is not None and raw in self.approved and r.bssid:
+            self.emit('performance_round', (raw, r.bssid, r.performance_round))
         if r.bssid: self.ap_results[(raw,r.bssid)]=r
         try: record(raw,r,self.mode)
         except OSError as e: self.log('Geçmiş yazılamadı: '+str(e))
@@ -1532,14 +1547,14 @@ def gui():
     from security_center import Familiar
     pref_path=settings_path().with_name('preferences.json'); prefs=Preferences.load(pref_path)
     startup_launch='--startup' in sys.argv
-    root=tk.Tk(); root.title('WiFiPilot | 3.1 Preview'); root.geometry('1320x820'); root.minsize(980,720)
+    root=tk.Tk(); root.title('WiFiPilot | 3.2 Preview'); root.geometry('1320x820'); root.minsize(980,720)
     from runtime_support import report_crash
     root.report_callback_exception = lambda kind, exc, tb: report_crash(exc, tb)
     style=configure_theme(root,ttk)
     layout=DashboardLayout(root,ttk); box=layout.header
     titlebar=ttk.Frame(box); titlebar.pack(fill='x')
     ttk.Label(titlebar,text='WiFiPilot',style='Title.TLabel').pack(side='left')
-    ttk.Label(titlebar,text='3.1 PREVIEW  /  NETWORK OPTIMIZER',style='Muted.TLabel').pack(side='right')
+    ttk.Label(titlebar,text='3.2 PREVIEW  /  NETWORK OPTIMIZER',style='Muted.TLabel').pack(side='right')
     ttk.Label(box,text='Açık Wi-Fi keşfi / gerçek hız karşılaştırması / otomatik seçim',style='Muted.TLabel').pack(anchor='w',pady=(0,8))
     adapter=tk.StringVar(value='Adaptör hazırlanıyor…'); current=tk.StringVar(value='Bağlantı: —')
     ttk.Label(box,textvariable=adapter).pack(anchor='w'); ttk.Label(box,textvariable=current,font=('Segoe UI',11,'bold')).pack(anchor='w',pady=(4,10))
@@ -1576,7 +1591,9 @@ def gui():
         raw=bytes.fromhex(selection[0])
         if add and not messagebox.askyesno('Ağ onayı',f'{label(raw)}\n\nBu ağın işletme tarafından misafirlere sunulduğunu ve kullanma iznin olduğunu doğruluyor musun? SSID tek başına ağın gerçekliğini kanıtlamaz.'): return
         if add: approved.add(raw)
-        else: approved.discard(raw)
+        else:
+            approved.discard(raw)
+            performance_panel.history.prune(approved, time.monotonic())
         try: save_approved(approved)
         except OSError as e: messagebox.showwarning('Kaydedilemedi',str(e))
         enqueue('approved',set(approved))
@@ -1607,7 +1624,7 @@ def gui():
     combo.bind('<<ComboboxSelected>>',lambda e:choose_manual(mode.get()))
     current_btn=ttk.Button(toolbar,text='Mevcut ağı ölç',command=lambda:enqueue('current')); current_btn.pack(side='left',padx=3)
     ttk.Label(layout.tools,text='Bağlantı ölçümleri',style='Section.TLabel').pack(anchor='w',pady=(0,6))
-    toolsbar_placeholder=ttk.Frame(layout.tools); toolsbar_placeholder.pack(fill='x',pady=(0,12))
+    toolsbar_placeholder=ttk.Frame(layout.tools); toolsbar_placeholder.pack(fill='x',pady=(0,6))
     def ask_diagnostic():
         choice=messagebox.askyesnocancel('Ağ tanılama','Mevcut onaylı ağda HTTPS, DNS süresi ve giriş ekranı kontrolü yapılacak. İndirme yükü altında gecikme testi de yapılsın mı? (24 MB bütçe ayrılır.)\nEvet: yük dahil / Hayır: hafif test / İptal: başlatma',parent=root)
         if choice is not None: enqueue('diagnostic',choice)
@@ -1622,15 +1639,25 @@ def gui():
     toolsbar=toolsbar_placeholder
     ttk.Separator(layout.tools).pack(fill='x',pady=(0,10))
     ttk.Label(layout.tools,text='Analiz ve yönetim',style='Section.TLabel').pack(anchor='w',pady=(0,6))
-    analysisbar=ttk.Frame(layout.tools); analysisbar.pack(fill='x',pady=(0,12))
+    analysisbar=ttk.Frame(layout.tools); analysisbar.pack(fill='x',pady=(0,6))
     ttk.Label(layout.tools,text='Uygulama tercihleri',style='Section.TLabel').pack(anchor='w',pady=(0,6))
-    settingsbar=ttk.Frame(layout.tools); settingsbar.pack(fill='x',pady=(0,12))
+    settingsbar=ttk.Frame(layout.tools); settingsbar.pack(fill='x',pady=(0,6))
     def ask_ping():
         if messagebox.askyesno('ICMP ping','Mevcut onaylı ağdan 1.1.1.1 ve 8.8.8.8 adreslerine onar ICMP isteği gönderilecek. Ağ değiştirilmeyecek. Başlatılsın mı?',parent=root): enqueue('ping')
     ping_btn=ttk.Button(toolsbar,text='ICMP Ping',command=ask_ping); ping_btn.pack(side='left',padx=3)
     def ask_load():
         if messagebox.askyesno('Yük altında ping','Mevcut onaylı ağda ICMP, Cloudflare indirme ve sentetik yükleme testi yapılacak. 48 MB bütçe ayrılır; test sırasında bağlantı yavaşlayabilir. Ağ değiştirilmez. Başlatılsın mı?',parent=root): enqueue('load_test')
     load_btn=ttk.Button(toolsbar,text='Yük altında ping',command=ask_load); load_btn.pack(side='left',padx=3)
+    from performance_panel import PerformancePanel
+    performance_panel = PerformancePanel(root)
+    def render_performance(now):
+        c = last_snapshot[2] if last_snapshot and 0 <= now - snapshot_time <= 300 else None
+        name = f'{label(c.raw)}  ·  {mac_text(c.bssid)}' if c else ''
+        performance_panel.update(c, approved, now, name)
+    def show_performance():
+        extra_windows['performance'] = performance_panel.open()
+        render_performance(time.monotonic())
+    ttk.Button(toolsbar, text='Bağlantı performansı', command=show_performance).pack(side='left', padx=3)
     history_btn=ttk.Button(toolsbar,text='CSV geçmişi',command=open_history); history_btn.pack(side='left',padx=3)
     learning_rows=[]; learning_window=None; learning_tree=None
     predictions={}; prediction_window=None; prediction_tree=None; prediction_info=None
@@ -1885,9 +1912,11 @@ def gui():
     usage_panel=UsagePanel(root,tk,ttk,messagebox,filedialog,UsageStore(settings_path().with_name('usage.sqlite3')),WLAN,stop)
     ttk.Button(settingsbar,text='Veri tüketimi',command=usage_panel.open).pack(side='left',padx=3)
     security_panel=SecurityPanel(root,tk,ttk,messagebox,filedialog,Familiar(settings_path().with_name('familiar.json')),enqueue,lambda:not (busy or failed or closing))
-    ttk.Button(layout.tools,text='Güvenlik ve gizlilik',command=security_panel.open).pack(anchor='w',pady=3)
+    extrasbar=ttk.Frame(layout.tools)
+    extrasbar.pack(fill='x',pady=3)
+    ttk.Button(extrasbar,text='Güvenlik ve gizlilik',command=security_panel.open).pack(side='left',padx=3)
     mobile_panel=MobilePanel(root,tk,ttk,messagebox)
-    ttk.Button(layout.tools,text='Mobil kontrol',command=mobile_panel.open).pack(anchor='w',pady=3)
+    ttk.Button(extrasbar,text='Mobil kontrol',command=mobile_panel.open).pack(side='left',padx=3)
     from release_center import show_release_center
     from adapter_capabilities import show_capabilities
     extra_windows={}
@@ -1895,8 +1924,8 @@ def gui():
         window=extra_windows.get(key)
         if window is not None and window.winfo_exists(): window.lift(); return
         extra_windows[key]=factory()
-    ttk.Button(layout.tools,text='Sürüm merkezi',command=lambda:open_extra('release',lambda:show_release_center(root,tk,ttk,messagebox))).pack(anchor='w',pady=3)
-    ttk.Button(layout.tools,text='Adaptör yetenekleri',command=lambda:open_extra('capabilities',lambda:show_capabilities(root,tk,ttk))).pack(anchor='w',pady=3)
+    ttk.Button(extrasbar,text='Sürüm merkezi',command=lambda:open_extra('release',lambda:show_release_center(root,tk,ttk,messagebox))).pack(side='left',padx=3)
+    ttk.Button(extrasbar,text='Adaptör yetenekleri',command=lambda:open_extra('capabilities',lambda:show_capabilities(root,tk,ttk))).pack(side='left',padx=3)
     hide_btn=ttk.Button(titlebar,text='Tepsiye gizle',command=lambda:hide_to_tray(),state='disabled'); hide_btn.pack(side='right',padx=3)
     ttk.Button(titlebar,text='Çıkış',command=lambda:close()).pack(side='right',padx=3)
     cancel_btn=ttk.Button(options,text='Testi iptal et',command=cancel.set,state='disabled'); cancel_btn.pack(side='right')
@@ -2021,6 +2050,8 @@ def gui():
                     security_panel.result(*value)
                 elif kind=='ap_snapshot':
                     ap_data=value; render_aps(); security_panel.update(value[2],value[0],approved,value[3])
+                elif kind=='performance_round':
+                    performance_panel.history.add(*value, approved, time.monotonic())
                 elif kind=='snapshot':
                     networks,results,c,confirmed,ranks=value
                     current.set('Bağlantı: '+(f'{label(c.raw)} | sinyal %{c.signal} | link {c.rx_mbps:.1f} Mbps | AP {mac_text(c.bssid)}' if c else 'Bağlı değil'))
@@ -2034,6 +2065,9 @@ def gui():
         # Refresh expiry labels even without a fresh scan, at a modest UI cadence.
         visible=not hidden and root.state()!='iconic'
         now=time.monotonic()
+        if now >= poll.next_performance:
+            poll.next_performance = now + 1
+            render_performance(now)
         if visible and now>=poll.next_resource:
             poll.next_resource=now+5; sample=resource_meter.sample()
             interval,count,battery=resource_state
@@ -2089,6 +2123,7 @@ def gui():
     def window_close():
         if tray_available and tray.ready.is_set(): hide_to_tray()
         else: close()
+    poll.next_performance = 0
     root.protocol('WM_DELETE_WINDOW',window_close); tray.start(); root.after(200,poll)
     try: root.mainloop()
     finally: stop.set(); cancel.set(); mobile_panel.close(); usage_panel.shutdown(); tray.close()

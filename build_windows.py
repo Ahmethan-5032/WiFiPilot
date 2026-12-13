@@ -8,7 +8,7 @@ import sys
 import tempfile
 import venv
 
-VERSION = '3.1.0-preview'
+VERSION = '3.2.0-preview'
 ROOT = Path(__file__).resolve().parent
 
 

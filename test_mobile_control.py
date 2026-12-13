@@ -64,6 +64,13 @@ class HTTPTests(unittest.TestCase):
     def test_unknown_action(self): self.assertEqual(self.call('/api/action','POST',True,'{"action":"exec","value":"cmd"}')[0],400)
     def test_large_body(self): self.assertEqual(self.call('/api/action','POST',True,'x'*513)[0],400)
     def test_content_type(self): self.assertEqual(self.call('/api/action','POST',True,'{}',{'Content-Type':'text/plain'})[0],400)
+    def test_repeated_rejections_leave_queue_empty(self):
+        for _ in range(10):
+            code, _, body = self.call('/api/action', 'POST', True,
+                                      '{"action":"pause","value":null}', {'Content-Type':'text/plain'})
+            self.assertEqual(code, 400)
+            self.assertIn('error', json.loads(body))
+        self.assertIsNone(self.server.session.take())
     def test_invalid_json(self): self.assertEqual(self.call('/api/action','POST',True,'{')[0],400)
     def test_read_only_api(self):
         self.server.session.control=False; self.assertEqual(self.call('/api/action','POST',True,'{"action":"pause","value":null}')[0],403)

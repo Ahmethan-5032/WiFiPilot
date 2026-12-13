@@ -1,4 +1,26 @@
-WiFiPilot 3.1 Preview | Windows 10/11
+WiFiPilot 3.2 Preview | Windows 10/11
+
+3.2 — Bağlantı performansı
+
+Ağlar sekmesinde kullanım izniniz olan açık ağı onaylayın ve Mevcut ağı ölç
+düğmesine basın. Ardından Tanılama ve araçlar > Bağlantı performansı
+panelini açın. Panel açıkken yeni ölçümler kendiliğinden görünür.
+
+- Özet, aynı ağ adı ve erişim noktasındaki (SSID ve BSSID) son 30 dakikanın
+  en fazla 60 turunu kapsar. Tabloda en yeni altı tur gösterilir.
+- Her tur üç HTTPS isteği içerir. Süre ilk bayta kadar geçen zamandır.
+  Medyan başarılı yanıtların ortanca süresidir. P95 için en az 20 yanıt
+  gerekir. Ardışık fark, aynı turdaki art arda iki başarılı yanıtın süreleri
+  arasındaki mutlak farkların medyanıdır. Başarısız istekler atlanarak iki
+  yanıt birleştirilmez. HTTPS hata oranı paket kaybını ölçmez.
+- Son üç turun medyan gecikmesi önceki üç turla karşılaştırılır. Altı turun
+  her birinde en az iki yanıt gerekir. Pozitif fark gecikmenin arttığını gösterir.
+- Hız değişimi, son iki geçerli hız testinin ortak sunucularındaki medyanlardan
+  hesaplanır. Yalnızca bağlantıyı kontrol eden turlar eski hızı tekrar saymaz.
+  Çizgi, o değer için yeterli veri olmadığını gösterir.
+- Panel ek ölçüm başlatmaz, ağ değiştirmez ve yeni dosya yazmaz. Analiz bellekte
+  en fazla 32 erişim noktası tutar. Onayı kaldırınca ilgili panel geçmişi silinir.
+  Var olan CSV geçmişi ve öğrenme kayıtları ayrı yönetilir.
 
 3.1: Yerel adaptör yetenek raporu ve kullanıcı kontrollü GitHub sürüm sayfası. Ayrıntılar: SURUM_MERKEZI.txt.
 =================================

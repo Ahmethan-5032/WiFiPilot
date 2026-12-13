@@ -38,7 +38,7 @@ def smoke_test():
     root = None
     try:
         import tkinter as tk
-        import tray, live_dashboard, adaptive, preferences, network_diagnostics, network_view, speed_intelligence, latency_intelligence, bufferbloat, predictive, multi_adapter, repair_center, connection_profiles, performance, dashboard_layout, application_intelligence, application_panel, autonomous_profiles, switching, access_point_intelligence, adapter_trial, usage_intelligence, usage_panel, security_center, security_panel, mobile_control, mobile_panel, release_center, adapter_capabilities, sqlite3, winreg
+        import tray, live_dashboard, adaptive, preferences, network_diagnostics, network_view, speed_intelligence, latency_intelligence, bufferbloat, predictive, multi_adapter, repair_center, connection_profiles, performance, dashboard_layout, application_intelligence, application_panel, autonomous_profiles, switching, access_point_intelligence, adapter_trial, usage_intelligence, usage_panel, security_center, security_panel, mobile_control, mobile_panel, release_center, adapter_capabilities, performance_panel, sqlite3, winreg
         for name in ('wlanapi.dll', 'user32.dll', 'shell32.dll', 'kernel32.dll', 'iphlpapi.dll'):
             ctypes.WinDLL(name)
         if not shutil.which('curl.exe'):

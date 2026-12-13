@@ -1,6 +1,12 @@
-# WiFiPilot 3.1 Preview
+# WiFiPilot 3.2 Preview
 
 Windows 10 ve 11 için Wi-Fi ölçüm ve karşılaştırma aracı. Onayladığınız açık ağların hızını, HTTPS yanıt süresini ve bağlantı kararlılığını karşılaştırır.
+
+## 3.2 ön sürümünde bağlantı performansı
+
+**Ağlar → Mevcut ağı ölç** ile onaylı bir açık ağda ölçüm yapın. **Tanılama ve araçlar → Bağlantı performansı** paneli aynı erişim noktasındaki son 30 dakikayı özetler. Son altı turda HTTPS yanıt süresinin nasıl değiştiğini ve son iki hız ölçümünde ortak sunuculardan alınan sonuçları gösterir. Panel kendi başına internet trafiği oluşturmaz.
+
+3.2 kodu için [main dalının ZIP dosyasını](https://github.com/Ahmethan-5032/WiFiPilot/archive/refs/heads/main.zip) kullanabilirsiniz. Sürümler sayfasındaki v3.1 paketi bu paneli içermez.
 
 ## Başlarken
 

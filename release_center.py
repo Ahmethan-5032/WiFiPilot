@@ -5,6 +5,7 @@ import re
 import webbrowser
 
 VERSION = '3.1.0-preview'
+DEFAULT_REPOSITORY = 'Ahmethan-5032/WiFiPilot'
 _OWNER = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\Z', re.ASCII)
 _REPO = re.compile(r'[A-Za-z0-9_.-]{1,100}\Z', re.ASCII)
 
@@ -29,18 +30,16 @@ def show_release_center(root, tk, ttk, messagebox):
     window.geometry('650x330')
     frame = ttk.Frame(window, padding=16); frame.pack(fill='both', expand=True)
     ttk.Label(frame, text='Kurulu sürüm: ' + VERSION, style='Section.TLabel').pack(anchor='w')
-    ttk.Label(frame, text='Yayımlayanın GitHub depo adını gir. Yeni sürümleri takip etmek için GitHub üzerinde Watch → Custom → Releases seç. Güncellemeler yalnızca senin başlattığın işlemle kurulur.', wraplength=600).pack(anchor='w', pady=12)
-    repo = tk.StringVar()
-    ttk.Label(frame, text='GitHub deposu (kullanıcı/depo)').pack(anchor='w')
-    ttk.Entry(frame, textvariable=repo, width=52).pack(anchor='w', pady=5)
+    ttk.Label(frame, text='Resmî WiFiPilot deposundan yayımlanan sürümleri incele. Yeni sürümleri takip etmek için GitHub üzerinde Watch → Custom → Releases seç. Güncellemeler yalnızca senin başlattığın işlemle kurulur.', wraplength=600).pack(anchor='w', pady=12)
+    ttk.Label(frame, text='Resmî depo: ' + DEFAULT_REPOSITORY).pack(anchor='w', pady=5)
     def navigate():
         try:
-            url = release_url(repo.get())
+            url = release_url(DEFAULT_REPOSITORY)
             if messagebox.askyesno('Sürüm sayfası', 'Tarayıcıda bu sayfa açılsın mı?\n' + url, parent=window):
-                if not open_releases(repo.get()):
+                if not open_releases(DEFAULT_REPOSITORY):
                     messagebox.showwarning('Sürüm merkezi', 'Tarayıcı açılamadı. GitHub üzerinden depoya git.', parent=window)
         except (ValueError, OSError, webbrowser.Error) as exc:
             messagebox.showerror('Sürüm merkezi', str(exc), parent=window)
-    ttk.Button(frame, text='Sürüm sayfasını aç', command=navigate).pack(anchor='w', pady=8)
+    ttk.Button(frame, text='Güncellemeleri GitHub’da kontrol et', command=navigate).pack(anchor='w', pady=8)
     ttk.Label(frame, text='Bu panel arka planda güncelleme indirmez, dosya değiştirmez veya çalıştırmaz. Depo henüz yayımlanmadıysa sayfa erişilemeyebilir.', wraplength=600).pack(anchor='w', pady=8)
     return window

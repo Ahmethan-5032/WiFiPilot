@@ -1,10 +1,10 @@
 WiFiPilot 3.1 Preview — Sürüm merkezi
 
-Yayımlayan: GitHub üzerinde WiFiPilot için bir depo oluştur ve alıcının okuma erişimi olduğundan emin ol. Her test edilmiş sürümü ayrı bir Release olarak yayınla. Sürüm notlarını ekle. İmzalı dağıtım tercih edilir. Bu paket herhangi bir GitHub deposu oluşturmaz, dosya yüklemez veya sertifika sağlamaz.
+Yayımlayan: Resmî depo: https://github.com/Ahmethan-5032/WiFiPilot. Alıcının okuma erişimi olduğundan emin ol. Her test edilmiş sürümü ayrı bir Release olarak yayınla. Sürüm notlarını ekle. İmzalı dağıtım tercih edilir. Bu paket herhangi bir GitHub deposu oluşturmaz, dosya yüklemez veya sertifika sağlamaz.
 
-Alıcı: Depoyu GitHub'da aç, Watch > Custom > Releases seç. GitHub hesabında bildirim tercihini belirle. Yeni sürüm yayınlandığında bildirim gelir. Sürüm notlarını incele ve uygun bulduğunda paketi kendi isteğinle indir ve kur. WiFiPilot içinden Tanılama ve araçlar > Sürüm merkezi bölümünde kullanıcı/depo adını girerek yayın sayfasına ulaşabilirsin.
+Alıcı: Depoyu GitHub'da aç, Watch > Custom > Releases seç. GitHub hesabında bildirim tercihini belirle. Yeni sürüm yayınlandığında bildirim gelir. Sürüm notlarını incele ve uygun bulduğunda paketi kendi isteğinle indir ve kur. WiFiPilot içinden Tanılama ve araçlar > Sürüm merkezi bölümünde Güncellemeleri GitHub’da kontrol et düğmesiyle resmî yayın sayfasına ulaşabilirsin.
 
-Sürüm merkezi otomatik indirme, otomatik kurulum, arka plan ağ sorgusu, uzaktan komut veya güncelleme anahtarı içermez. Depo adı yerel oturumda kullanıcı tarafından girilir. Kullanıcı istediği zaman GitHub bildirim aboneliğini sonlandırabilir.
+Sürüm merkezi otomatik indirme, otomatik kurulum, arka plan ağ sorgusu, uzaktan komut veya güncelleme anahtarı içermez. Resmî depo uygulamada sabittir. Kullanıcı istediği zaman GitHub bildirim aboneliğini sonlandırabilir.
 
 Adaptör yetenekleri: Tanılama ve araçlar > Adaptör yetenekleri > Yetenekleri oku. Yerel Windows netsh çıktısı okunur. 802.11be ifadesinin görülmesi gerçek bağlantının Wi-Fi 7 olduğunu kanıtlamaz; 6 GHz veya MLO hakkında otomatik çıkarım yapılmaz.
 

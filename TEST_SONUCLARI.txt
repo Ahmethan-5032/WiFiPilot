@@ -615,6 +615,6 @@ test_traffic (test_wifipilot.UpgradeTests.test_traffic) ... ok
 test_unstable (test_wifipilot.UpgradeTests.test_unstable) ... ok
 
 ----------------------------------------------------------------------
-Ran 615 tests in 8.580s
+Ran 615 tests in 8.717s
 
 OK

@@ -1,14 +1,49 @@
 WiFiPilot 3.2.1 Preview — Sürüm merkezi
 
-Yayımlayan: Resmî depo: https://github.com/Ahmethan-5032/WiFiPilot. Alıcının okuma erişimi olduğundan emin ol. Her test edilmiş sürümü ayrı bir Release olarak yayınla. Sürüm notlarını ekle. İmzalı dağıtım tercih edilir. Bu paket herhangi bir GitHub deposu oluşturmaz, dosya yüklemez veya sertifika sağlamaz.
+Windows x64 ön sürümünü indirme
+https://github.com/Ahmethan-5032/WiFiPilot/releases/tag/v3.2.1-preview
 
-Alıcı: Depoyu GitHub'da aç, Watch > Custom > Releases seç. GitHub hesabında bildirim tercihini belirle. Yeni sürüm yayınlandığında bildirim gelir. Sürüm notlarını incele ve uygun bulduğunda paketi kendi isteğinle indir ve kur. WiFiPilot içinden Tanılama ve araçlar > Sürüm merkezi bölümünde Güncellemeleri GitHub’da kontrol et düğmesiyle resmî yayın sayfasına ulaşabilirsin.
+• WiFiPilot-v3.2.1-Preview-Windows-x64-Test-Signed.zip
+  WiFiPilot.exe, başlangıç adımları, kılavuz, imza ve test bilgileri.
+• WiFiPilot-v3.2.1-Preview-Test-Signed.exe
+  ZIP içindeki uygulamanın tek başına indirilebilen kopyası.
+• SHA256SUMS.txt
+  İndirilen ZIP ve EXE dosyalarının SHA-256 değerleri.
 
-Sürüm merkezi otomatik indirme, otomatik kurulum, arka plan ağ sorgusu, uzaktan komut veya güncelleme anahtarı içermez. Resmî depo uygulamada sabittir. Kullanıcı istediği zaman GitHub bildirim aboneliğini sonlandırabilir.
+GitHub’ın “Source code” arşivleri kaynak kodunu içerir. Hazır uygulamayı
+çalıştırmak için yukarıdaki Windows paketlerinden birini seçin.
 
-Adaptör yetenekleri: Tanılama ve araçlar > Adaptör yetenekleri > Yetenekleri oku. Yerel Windows netsh çıktısı okunur. 802.11be ifadesinin görülmesi gerçek bağlantının Wi-Fi 7 olduğunu kanıtlamaz; 6 GHz veya MLO hakkında otomatik çıkarım yapılmaz.
+İmza ve doğrulama
+EXE, kendinden imzalı bir test sertifikası kullanır. Windows bu yayıncıya
+varsayılan olarak güvenmez. DigiCert zaman damgası imza zamanını doğrular.
+Yayıncı kimliği bir sertifika otoritesi tarafından doğrulanmadı.
+PowerShell’de Get-FileHash -Algorithm SHA256 -LiteralPath komutunun sonuna
+indirilen dosyanın yolunu ekleyin. Sonucu aynı sürümün SHA256SUMS.txt
+dosyasındaki değerle karşılaştırın. Ayrıntılar ZIP içindeki IMZA.txt dosyasındadır.
 
-Bağlantı performansı (3.2): Tanılama ve araçlar > Bağlantı performansı bölümünde son HTTPS ölçümlerini ve hız değişimini inceleyin. İlk veriyi oluşturmak için onaylı ağda Mevcut ağı ölç düğmesini kullanın. Panel kendi başına test başlatmaz.
+Güncellemeleri takip etme
+1. WiFiPilot’ta Tanılama ve araçlar → Sürüm merkezi bölümünü açın.
+2. “Güncellemeleri GitHub’da kontrol et” düğmesine basın ve sayfanın
+   tarayıcıda açılmasını onaylayın.
+3. Sürüm notlarını inceleyin ve kullanmak istediğiniz paketi indirin.
+   Çalışan eski sürümü sistem tepsisinden kapatıp yeni sürümü açın.
+
+Sürüm merkezi arka planda güncelleme sorgulamaz, indirme veya kurulum
+başlatmaz. Yeni yayınlar için depoda Watch → Custom → Releases seçeneğini
+etkinleştirebilirsiniz.
+
+Resmî depo
+https://github.com/Ahmethan-5032/WiFiPilot
+
+Adaptör yetenekleri
+Tanılama ve araçlar → Adaptör yetenekleri → Yetenekleri oku seçeneği
+yerel Windows netsh çıktısını inceler. 802.11be desteğinin görünmesi,
+etkin bağlantının Wi-Fi 7 kullandığını göstermez.
+
+Bağlantı performansı
+İzinli açık ağda Ağlar → Mevcut ağı ölç ile başlayın. Tanılama ve araçlar
+→ Bağlantı performansı bölümünden HTTPS süresini ve indirme hızındaki
+değişimi izleyin. Panel kendi başına test başlatmaz.
 
 Yol haritası
 v3.1 Wi-Fi 7 ve adaptör yetenek analizi + sürüm merkezi

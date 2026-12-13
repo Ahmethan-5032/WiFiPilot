@@ -2,6 +2,7 @@
 All Win32 calls run on the tray thread; Tk receives only queued events.
 """
 import ctypes as C
+from pathlib import Path
 import os
 import queue
 import threading
@@ -78,7 +79,10 @@ class Tray(threading.Thread):
         post=bind(u,'PostMessageW',I32,PTR,U32,UPTR,IPTR)
         taskbar=register_msg('TaskbarCreated'); callback=0x8001
         connection='Hazırlanıyor'; state={}; added=False
-        icon=load_icon(None,32512) # shared IDI_APPLICATION, no DestroyIcon needed
+        read_icon=bind(u,'LoadImageW',PTR,PTR,C.c_wchar_p,U32,I32,I32,U32)
+        free_icon=bind(u,'DestroyIcon',I32,PTR)
+        icon_path=Path(__file__).resolve().parent/'ui'/'wifipilot.ico'
+        icon=None
         def data(hwnd,flags=0):
             n=NID(); n.cbSize=C.sizeof(n); n.hWnd=hwnd; n.uID=1; n.uFlags=flags; return n
         def install(hwnd):
@@ -118,10 +122,12 @@ class Tray(threading.Thread):
             return default(hwnd,msg,wp,lp)
         cls='WiFiPilotTray_'+str(os.getpid()); wc=WC(); wc.proc=proc; wc.instance=instance; wc.name=cls
         if not register(C.byref(wc)): raise C.WinError(C.get_last_error())
-        hwnd=None
+        hwnd=None; own_icon=None
         try:
             hwnd=create(0,cls,'WiFiPilot',0,0,0,0,0,None,None,instance,None)
             if not hwnd: raise C.WinError(C.get_last_error())
+            own_icon=read_icon(None,str(icon_path),1,16,16,0x10)
+            icon=own_icon or load_icon(None,32512)
             added=install(hwnd)
             if not added: raise RuntimeError('Windows bildirim alanına simge eklenemedi.')
             self.ready.set(); self.emit('tray_ready')
@@ -146,4 +152,5 @@ class Tray(threading.Thread):
             if hwnd:
                 if added: shell(2,C.byref(data(hwnd)))
                 destroy(hwnd)
+            if own_icon: free_icon(own_icon)
             unregister(cls,instance)

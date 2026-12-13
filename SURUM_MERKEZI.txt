@@ -1,4 +1,4 @@
-WiFiPilot 3.2 Preview — Sürüm merkezi
+WiFiPilot 3.2.1 Preview — Sürüm merkezi
 
 Yayımlayan: Resmî depo: https://github.com/Ahmethan-5032/WiFiPilot. Alıcının okuma erişimi olduğundan emin ol. Her test edilmiş sürümü ayrı bir Release olarak yayınla. Sürüm notlarını ekle. İmzalı dağıtım tercih edilir. Bu paket herhangi bir GitHub deposu oluşturmaz, dosya yüklemez veya sertifika sağlamaz.
 
@@ -13,6 +13,7 @@ Bağlantı performansı (3.2): Tanılama ve araçlar > Bağlantı performansı b
 Yol haritası
 v3.1 Wi-Fi 7 ve adaptör yetenek analizi + sürüm merkezi
 v3.2 Gelişmiş bağlantı performansı analizi (ön sürüm)
+v3.2.1 Windows arayüzü ve Wi-Fi animasyonları (ön sürüm)
 v3.3 Akıllı frekans ve kanal önerileri
 v3.4 Uzun vadeli ağ performansı istatistikleri
 v3.5 Otomatik performans profili kalibrasyonu

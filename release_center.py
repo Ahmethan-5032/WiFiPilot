@@ -4,7 +4,7 @@ No updater, background requests, download, installation or remote commands.
 import re
 import webbrowser
 
-VERSION = '3.2.0-preview'
+VERSION = '3.2.1-preview'
 DEFAULT_REPOSITORY = 'Ahmethan-5032/WiFiPilot'
 _OWNER = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\Z', re.ASCII)
 _REPO = re.compile(r'[A-Za-z0-9_.-]{1,100}\Z', re.ASCII)

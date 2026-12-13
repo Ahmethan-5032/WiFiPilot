@@ -64,7 +64,8 @@ class LayoutTests(unittest.TestCase):
                 for page in notebook.tabs():
                     notebook.select(page); root.update_idletasks(); states.append(bool(cancel.winfo_ismapped()))
                 notebook.select(notebook.tabs()[1])
-                root.update_idletasks()
+                # TabChanged is a queued Tk event. Flush it before measuring the new page.
+                root.update()
                 for title in ('Bağlantı performansı', 'CSV geçmişi', 'Sürüm merkezi', 'Adaptör yetenekleri'):
                     button = next(w for w in widgets if isinstance(w, ttk.Button) and w.cget('text') == title)
                     self.assertTrue(button.winfo_ismapped(), title)
@@ -85,7 +86,14 @@ class LayoutTests(unittest.TestCase):
             finally: root.quit()
         def crash(exc,tb): errors.append(exc); root.quit()
         with tempfile.TemporaryDirectory() as d, patch.object(wifipilot,'os',SimpleNamespace(name='nt')), patch.object(wifipilot,'settings_path',return_value=Path(d)/'approved.json'), patch.object(wifipilot,'load_approved',return_value={b'Starbucks'}), patch.object(wifipilot,'Worker',side_effect=make_worker), patch('tray.Tray',return_value=tray), patch('tkinter.Tk',return_value=root), patch('runtime_support.report_crash',side_effect=crash):
-            root.after(350,inspect); timeout=root.after(3000,root.quit)
+            def schedule_inspection():
+                # Count from widget creation, not module loading on a cold start.
+                if any(isinstance(w,ttk.Notebook) for w in descendants(root)):
+                    root.after(350,inspect)
+                else:
+                    root.after(20,schedule_inspection)
+            root.after_idle(schedule_inspection)
+            timeout=root.after(6000,root.quit)
             wifipilot.gui(); root.after_cancel(timeout)
             # quit() leaves Tk callbacks pending until this test destroys the root.
             for callback in root.tk.splitlist(root.tk.call('after', 'info')):

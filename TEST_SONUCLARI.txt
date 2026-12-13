@@ -477,6 +477,16 @@ test_explicit_check_and_pending (test_security_center.PanelTests.test_explicit_c
 test_mark_does_not_authorize (test_security_center.PanelTests.test_mark_does_not_authorize) ... ok
 test_changed_key (test_security_center.WorkerSecurityTests.test_changed_key) ... ok
 test_unapproved (test_security_center.WorkerSecurityTests.test_unapproved) ... ok
+test_active_indicator_and_controls_fit (test_signal_display.DisplayTests.test_active_indicator_and_controls_fit) ... ok
+test_close_live_window_during_transition (test_signal_display.DisplayTests.test_close_live_window_during_transition) ... ok
+test_inactive_motion_does_not_schedule_timers (test_signal_display.DisplayTests.test_inactive_motion_does_not_schedule_timers) ... ok
+test_metrics_reset_and_animate (test_signal_display.DisplayTests.test_metrics_reset_and_animate) ... ok
+test_scan_sweep_and_static_state (test_signal_display.DisplayTests.test_scan_sweep_and_static_state) ... ok
+test_draw_only_latest_edge (test_signal_display.MotionTests.test_draw_only_latest_edge) ... ok
+test_easing_is_clamped (test_signal_display.MotionTests.test_easing_is_clamped) ... ok
+test_motion_setting_round_trip (test_signal_display.MotionTests.test_motion_setting_round_trip) ... ok
+test_scan_indicator_cleared_on_exception (test_signal_display.MotionTests.test_scan_indicator_cleared_on_exception) ... ok
+test_signal_levels (test_signal_display.MotionTests.test_signal_levels) ... ok
 test_cancel_between_servers (test_speed_intelligence.SpeedTests.test_cancel_between_servers) ... ok
 test_common (test_speed_intelligence.SpeedTests.test_common) ... ok
 test_common_can_switch (test_speed_intelligence.SpeedTests.test_common_can_switch) ... ok
@@ -605,6 +615,6 @@ test_traffic (test_wifipilot.UpgradeTests.test_traffic) ... ok
 test_unstable (test_wifipilot.UpgradeTests.test_unstable) ... ok
 
 ----------------------------------------------------------------------
-Ran 605 tests in 5.030s
+Ran 615 tests in 8.580s
 
 OK

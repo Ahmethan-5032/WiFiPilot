@@ -5,6 +5,7 @@ import re
 import webbrowser
 
 VERSION = '3.1.0-preview'
+DEFAULT_REPOSITORY = 'Ahmethan-5032/WiFiPilot'
 _OWNER = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\Z', re.ASCII)
 _REPO = re.compile(r'[A-Za-z0-9_.-]{1,100}\Z', re.ASCII)
 
@@ -30,7 +31,7 @@ def show_release_center(root, tk, ttk, messagebox):
     frame = ttk.Frame(window, padding=16); frame.pack(fill='both', expand=True)
     ttk.Label(frame, text='Kurulu sürüm: ' + VERSION, style='Section.TLabel').pack(anchor='w')
     ttk.Label(frame, text='Yayımlayanın GitHub depo adını gir. Yeni sürümleri takip etmek için GitHub üzerinde Watch → Custom → Releases seç. Güncellemeler yalnızca senin başlattığın işlemle kurulur.', wraplength=600).pack(anchor='w', pady=12)
-    repo = tk.StringVar()
+    repo = tk.StringVar(value=DEFAULT_REPOSITORY)
     ttk.Label(frame, text='GitHub deposu (kullanıcı/depo)').pack(anchor='w')
     ttk.Entry(frame, textvariable=repo, width=52).pack(anchor='w', pady=5)
     def navigate():

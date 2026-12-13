@@ -11,7 +11,7 @@ import build_windows
 class PackagingTests(unittest.TestCase):
     def test_frozen_startup_ignores_temporary_script(self):
         with tempfile.TemporaryDirectory(prefix='WiFi Pilot ') as directory:
-            exe=Path(directory)/'WiFiPilot.exe'; exe.touch()
+            exe=Path(directory).resolve()/'WiFiPilot.exe'; exe.touch()
             self.assertEqual(startup_command(exe,'missing.py',frozen=True),f'"{exe}" --startup')
 
     def test_frozen_missing_executable(self):

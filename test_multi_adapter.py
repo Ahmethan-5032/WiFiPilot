@@ -1,3 +1,5 @@
+import itertools
+import time
 import queue
 import threading
 import unittest
@@ -34,6 +36,10 @@ class MultiAdapterTests(unittest.TestCase):
     def test_guard_cancel(self):
         a,b,ok,g=self.make_guard(); ok.return_value=False; self.assertIsNone(g.current())
     def worker(self):
+        # The mocked two-second wait must advance time even on coarse Windows clocks.
+        clock = patch('wifipilot.time', wraps=time)
+        self.addCleanup(clock.stop)
+        clock.start().monotonic.side_effect = itertools.count(time.monotonic(), 2.0)
         w=Worker(queue.Queue(),queue.Queue(),threading.Event()); w.wlan=Mock(); w.wlan.guid.text.return_value='primary'; w.wlan.adapters.return_value=[B,A]; w.wlan.current.return_value=C; w.wlan.ipv4.return_value='10.0.0.3'; w.wlan.counters.return_value=(10,20); w.approved={b'guest',b'other'}; w.publish=Mock(); w.idle=Mock(return_value=True); w.stop.wait=Mock(return_value=False); w.budget=Mock(); w.budget.reserve.return_value=True
         other=Mock(); other.current.return_value=D; other.ipv4.return_value='10.0.0.2'; other.counters.return_value=(10,20)
         return w,other

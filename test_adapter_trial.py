@@ -1,3 +1,5 @@
+import itertools
+import time
 import queue
 import threading
 import unittest
@@ -38,6 +40,10 @@ class TrialLogicTests(unittest.TestCase):
 
 class TrialWorkerTests(unittest.TestCase):
     def setUp(self):
+        # The mocked two-second wait must advance time even on coarse Windows clocks.
+        clock = patch('wifipilot.time', wraps=time)
+        self.addCleanup(clock.stop)
+        clock.start().monotonic.side_effect = itertools.count(time.monotonic(), 2.0)
         self.w=Worker(queue.Queue(),queue.Queue(),threading.Event()); w=self.w
         w.wlan=Mock(); w.wlan.guid.text.return_value='primary'; w.wlan.adapters.return_value=[A,B]; w.wlan.current.return_value=C; w.wlan.ipv4.return_value='10.0.0.3'
         w.idle=Mock(return_value=True); w.publish=Mock(); w.approved={b'guest',b'other'}; w.budget=Budget(); w.cancel.wait=Mock(return_value=False)

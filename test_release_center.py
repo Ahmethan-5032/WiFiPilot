@@ -1,9 +1,11 @@
 import unittest
 from unittest.mock import Mock
-from release_center import release_url, open_releases
+from release_center import release_url, open_releases, DEFAULT_REPOSITORY
 from adapter_capabilities import reported_standards, format_report
 
 class ReleaseCenterTests(unittest.TestCase):
+    def test_official_repository(self):
+        self.assertEqual(release_url(DEFAULT_REPOSITORY), 'https://github.com/Ahmethan-5032/WiFiPilot/releases')
     def test_repository(self):
         self.assertEqual(release_url('example/WiFiPilot'), 'https://github.com/example/WiFiPilot/releases')
     def test_trim(self):
